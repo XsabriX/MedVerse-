@@ -85,5 +85,29 @@
     const correct = answers.reduce((n, a, i) => n + (Number.isInteger(a) && a === questions[i]?.answer_index ? 1 : 0), 0);
     return { answered, correct, total: questions.length, accuracy: questions.length ? Math.round(100 * correct / questions.length) : 0 };
   }
-  return { shuffle, seededShuffle, latestAttempts, reviewSchedule, selectQuestions, validSession, remainingSeconds, summarize };
+  // Insert-only writes work with the existing RLS grants. Stable IDs make retries safe.
+  async function insertOnce(client, table, records, identityFields) {
+    const result=[];
+    for(let offset=0;offset<records.length;offset+=50){
+      const batch=records.slice(offset,offset+50);
+      let pending=batch,found=[];
+      for(let retry=0;pending.length&&retry<3;retry++){
+        const write=await client.from(table).insert(pending).select();
+        if(!write.error){found.push(...write.data);pending=[];break}
+        if(write.error.code!=='23505')throw write.error;
+        const read=await client.from(table).select().in('id',pending.map(r=>r.id)).eq('user_id',pending[0].user_id);
+        if(read.error)throw read.error;
+        const existing=new Map(read.data.map(r=>[r.id,r]));
+        for(const r of pending){const old=existing.get(r.id);if(old){
+          if(!identityFields.every(k=>old[k]===r[k]))throw Error('Saved record differs from this session.');
+          found.push(old);
+        }}
+        pending=pending.filter(r=>!existing.has(r.id));
+      }
+      if(pending.length)throw Error('Could not save records after retrying.');
+      result.push(...found);
+    }
+    return result;
+  }
+  return { shuffle, seededShuffle, latestAttempts, reviewSchedule, selectQuestions, validSession, remainingSeconds, summarize, insertOnce };
 });

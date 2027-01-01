@@ -1,5 +1,18 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const A=require('../arena-core.js');
+test('insert-only writes retry safely without UPDATE privileges',async()=>{
+  const stored=new Map(),calls=[];
+  const client={from:()=>({insert:rows=>({select:async()=>{
+    calls.push('insert');if(rows.some(r=>stored.has(r.id)))return {error:{code:'23505'}};
+    rows.forEach(r=>stored.set(r.id,{...r}));return {data:rows};
+  }}),select:()=>({in:(_,ids)=>({eq:async()=>({data:ids.map(id=>stored.get(id)).filter(Boolean)})})})})};
+  const a={id:'a',user_id:'u',question_id:'q',selected_answer:1},b={id:'b',user_id:'u',question_id:'r',selected_answer:0};
+  const fields=['user_id','question_id','selected_answer'];
+  assert.deepEqual(await A.insertOnce(client,'attempts',[a],fields),[a]);
+  assert.deepEqual((await A.insertOnce(client,'attempts',[a,b],fields)).sort((x,y)=>x.id.localeCompare(y.id)),[a,b]);
+  await assert.rejects(A.insertOnce(client,'attempts',[{...a,selected_answer:0}],fields),/differs/);
+  assert.ok(calls.every(c=>c==='insert'));
+});
 const qs=[{id:'a',chapter_id:'c',stem:'Alpha',answer_index:0},{id:'b',chapter_id:'d',stem:'Beta',answer_index:1}];
 const attempts=[{question_id:'a',selected_answer:1,attempted_at:'2026-01-01T00:00:00Z'},
   {question_id:'a',selected_answer:0,attempted_at:'2026-01-02T00:00:00Z'}];

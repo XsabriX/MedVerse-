@@ -241,8 +241,7 @@ async function persistAnswers(indices) {
   const uid=session.user.id, records=indices.map(i=>({id:quiz.attemptIds[i],user_id:uid,question_id:quiz.qs[i].id,
     selected_answer:quiz.answers[i],time_seconds:quiz.seconds[i]}));
   if(!records.length)return;
-  const {data,error}=await db.from('attempts').upsert(records,{onConflict:'id'}).select();
-  if(error)throw error;
+  const data=await A.insertOnce(db,'attempts',records,['user_id','question_id','selected_answer']);
   if(cfg.preview===true){
     try{
       const {localService}=await import('./study-service.mjs');
@@ -288,10 +287,9 @@ async function finish() {
       total_questions:score.total,correct_answers:score.correct,
       time_seconds:Math.max(0,Math.round((Math.min(Date.now(),quiz.deadline||Infinity)-quiz.started)/1000)),
       completed_at:new Date().toISOString()};
-    const saved=await db.from('exam_sessions').upsert(summary,{onConflict:'id'}).select().single();
-    if(saved.error)throw saved.error;
+    const [saved]=await A.insertOnce(db,'exam_sessions',[summary],['user_id','subject_id','total_questions','correct_answers']);
     const existing=examSessions.findIndex(x=>x.id===summary.id);
-    if(existing<0)examSessions.push(saved.data);else examSessions[existing]=saved.data;
+    if(existing<0)examSessions.push(saved);else examSessions[existing]=saved;
     quiz.submitted=true;clearDraft();view='results';reviewIndex=0;render();
   }catch(e){quiz.submitFailed=true;toast('Submission could not be saved. Retry: '+err(e));saveDraft()}
   finally{busy=false;if(quiz?.submitFailed&&view==='quiz')showQuestion()}
