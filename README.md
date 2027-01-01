@@ -1,5 +1,11 @@
 # MedVerse
 
+## Development source
+
+The [MedVerse study workspace](medverse-app/README.md) contains the current source, installation instructions and tests. The [development checkpoint](medverse-app/docs/DEVELOPMENT-CHECKPOINT.md) records release status and the next action.
+
+Private question banks, student records, credentials and local backups are excluded. Clinical and collaboration previews remain locked in the release build.
+
 **A more interactive way to study medicine.**
 
 [Launch the online prototype](https://medverse-60o.pages.dev)

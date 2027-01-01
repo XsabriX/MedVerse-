@@ -1,0 +1,15 @@
+{
+  "name": "medverse-study-workspace",
+  "version": "0.9.0",
+  "private": true,
+  "description": "MedVerse MCQ study workspace",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "dev": "node server.cjs",
+    "demo": "node server.cjs --demo",
+    "test": "node --test test/core.test.cjs test/import.test.cjs test/build.test.cjs test/anatomy.test.cjs test/clinical.test.cjs test/hospital.test.cjs test/workspaces.test.cjs",
+    "assets": "node tools/fetch-anatomy.cjs",
+    "build": "node tools/build.cjs",
+    "build:connected": "node tools/build.cjs --connect"
+  }
+}

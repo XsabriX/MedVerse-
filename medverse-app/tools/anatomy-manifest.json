@@ -1,0 +1,92 @@
+{
+  "repository": "slorksmo/Human-Atlas",
+  "commit": "831234cef6e6e75977f3cc9dc810ecd370e6a5c9",
+  "files": [
+    {
+      "name": "atlas.json",
+      "sha": "fba0b829219603e67a7f257fbc8665400053a8c1",
+      "bytes": 1337513
+    },
+    {
+      "name": "atlas-15.bin.gz",
+      "sha": "5b5c9222b9a54b687bfd592d70266046f5a3d447",
+      "bytes": 42649
+    },
+    {
+      "name": "body-0.bin.gz",
+      "sha": "db840fcbd3f1f58126bb28974f856c86c3c86818",
+      "bytes": 2283403
+    },
+    {
+      "name": "body-1.bin.gz",
+      "sha": "938f1fff00213e74606de9448774e0b6c898ea08",
+      "bytes": 2352031
+    },
+    {
+      "name": "body-2.bin.gz",
+      "sha": "3d4050edf21e2f2192c4131ccb4c5d8feabd3ce1",
+      "bytes": 2385721
+    },
+    {
+      "name": "body-3.bin.gz",
+      "sha": "abceb0c9975026cbccf7ee34345fb1cd98a89bf5",
+      "bytes": 2136521
+    },
+    {
+      "name": "body-4.bin.gz",
+      "sha": "1d7d4adde63f42607da6df547306e3ec7ce03185",
+      "bytes": 2141029
+    },
+    {
+      "name": "body-5.bin.gz",
+      "sha": "1d0a76625657b892f66164ebdf59b5ed2dfcf6f3",
+      "bytes": 2190065
+    },
+    {
+      "name": "body-6.bin.gz",
+      "sha": "d377924f77f2968f35ad834822dc1b40bb9506f0",
+      "bytes": 2398490
+    },
+    {
+      "name": "body-7.bin.gz",
+      "sha": "eec0515846720b46960d3640297352bf7880fdfd",
+      "bytes": 2399492
+    },
+    {
+      "name": "body-8.bin.gz",
+      "sha": "3e875164723394a5d6f239182fd611d237171486",
+      "bytes": 2394239
+    },
+    {
+      "name": "body-9.bin.gz",
+      "sha": "fa8e8a1c314b7b443b69c70c70fd4bbf00215aa1",
+      "bytes": 2287683
+    },
+    {
+      "name": "body-10.bin.gz",
+      "sha": "d2a615c0e5b79915e70b2dcd3c5bb22f28537880",
+      "bytes": 2294100
+    },
+    {
+      "name": "body-11.bin.gz",
+      "sha": "6277460cc4dcac3e9d8bbbbb432f0f5077e09739",
+      "bytes": 2341927
+    },
+    {
+      "name": "body-12.bin.gz",
+      "sha": "22b63cdaf6e49007e2c30908a06492e24e66ad8d",
+      "bytes": 2301811
+    },
+    {
+      "name": "body-13.bin.gz",
+      "sha": "37c26135ea958e1346e88ce6e7cdb8c8f2662d77",
+      "bytes": 2208364
+    },
+    {
+      "name": "body-14.bin.gz",
+      "sha": "fe724ad48c5227481dd36ff3f4e1adcbb8812494",
+      "bytes": 1351809
+    }
+  ],
+  "catalogSha256": "61dfe4f4d1e3397bfdbbcd5051fcb682d8b98abec752221a0a4f7bd18e530795"
+}

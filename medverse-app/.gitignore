@@ -1,0 +1,7 @@
+config.local.js
+.env*
+dist/
+node_modules/
+assets/anatomy/*.gz
+assets/anatomy/atlas.json
+*.log
