@@ -5,23 +5,25 @@
 - Preserved the existing local workspace and a pre-release snapshot of the previous public static site in the private backup directory. The backup includes private configuration and must stay outside Git.
 - Published source to the GitHub `development/core-and-study-workspaces` branch. The default branch was left unchanged.
 - Deployed the allowlisted, connected MCQ core to the existing Cloudflare Pages project at https://medverse-60o.pages.dev/ . A tested preview is at https://medverse-core-review.medverse-60o.pages.dev/ .
-- The production deployment is https://961ba821.medverse-60o.pages.dev/ .
+- The current production deployment is https://9e8e87ea.medverse-60o.pages.dev/ . The connected authentication preview is https://medverse-auth-review.medverse-60o.pages.dev/ .
+- Added a confirmation-email resend form and handled signups that return an immediate session. The form was checked in the connected preview without sending email.
 - Reused the existing Supabase project and its question IDs, accounts, attempts, bookmarks and session history. No database migrations or question imports were run during this release.
 - The live signed-in dashboard showed 1,226 questions in 12 chapters and retained seven attempts, one bookmark and session history. The live performance view loaded successfully.
 - Expanded the local Disease Lab to 15 draft lessons with search, system filtering, animated stage controls and recall checks. Expanded Treatment Arena to seven fictional cases with two decisions each, feedback, retries and completion tracking.
 - Preserved local anatomy, virtual hospital, diagnostics, practical stations, tutor, library, collaboration, progression and administration previews.
+- Continued phases 6–12 with local activity recording, diagnostic interval practice, self-marked station results, tutor recall tracking, library export, a combined activity summary and an administration release checklist. The activity history is browser-local and excludes free text.
 
 ## Verification and limits
 
-- 20 automated tests passed. Isolated browser checks covered treatment feedback and completion, disease filtering and stage navigation. The production dashboard and performance view were checked in the existing signed-in browser session.
+- 23 automated tests passed. Isolated browser checks covered treatment feedback and completion, disease filtering and stage navigation, diagnostic practice, tutor recall, station marking and the combined activity view. The production dashboard and performance view were checked in the existing signed-in browser session.
 - A read-only SQL audit simulated two verified identities and passed approved-question access and cross-user read isolation checks. Actual independent password sign-in, email delivery, signup and recovery remain unverified.
 - The local Surgery staging run retained 1,226 unique valid records. This does not establish complete source-site coverage. No bank exports or student records are in Git.
 - Clinical previews and draft migrations remain excluded from the public build. Anatomy and clinical content need independent review. No paid resources were purchased.
-- The previous production deployment is `623fe551-d4dd-4b2d-8d2d-4cca0fa3c26d` and is available at https://623fe551.medverse-60o.pages.dev/ for rollback.
+- The preceding production release is https://961ba821.medverse-60o.pages.dev/ for rollback. The pre-resume deployment is https://623fe551.medverse-60o.pages.dev/ .
 
 ## Modified areas
 
-The connected core includes session-history compatibility in `app.js` and `arena.js`, and an updated public build allowlist. Local clinical changes are in `clinical-preview.js`, `clinical-workspaces.js`, `treatment-plans.mjs`, `treatment-workspace.mjs`, `server.cjs` and the clinical tests. See Git history for the full file list. Private backups, configuration and source banks stay outside Git.
+The connected core includes session-history compatibility in `app.js` and `arena.js`, confirmation resend in `app.js`, and an updated public build allowlist. Local changes include `clinical-preview.js`, `clinical-workspaces.js`, `treatment-plans.mjs`, `treatment-workspace.mjs`, `activity-store.mjs`, `release-readiness.mjs`, the hospital, lab, station, library and community workspaces, `server.cjs` and tests. See Git history for the full file list. Private backups, configuration and source banks stay outside Git.
 
 ## Pending and exact next action
 

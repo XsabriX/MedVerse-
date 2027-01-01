@@ -64,7 +64,7 @@ async function showCommunity(view){
   const title={rooms:'Study rooms',progress:'Study progression',admin:'Administration'}[view];
   content().innerHTML='<div class="eyebrow">Study workspace</div><h1>'+title+'</h1><div id="community-host"></div>';
   const host=byId('community-host');
-  try{const m=await import('./community-workspace.mjs');if(host.isConnected)clinicalDispose=m.mountCommunity(host,view,questions)}
+  try{const m=await import('./community-workspace.mjs');if(host.isConnected)clinicalDispose=m.mountCommunity(host,view,questions,session.user.id)}
   catch(e){if(host.isConnected)host.textContent='The sandbox could not load. '+err(e)}
 }
 async function showLibrary(view){
@@ -72,25 +72,25 @@ async function showLibrary(view){
   content().innerHTML='<div class="eyebrow">Learning workspace</div><h1>'+title+'</h1><div id="library-host"></div>';
   const host=byId('library-host');
   try{const m=await import('./library-workspace.mjs');if(!host.isConnected)return;
-    const dispose=await m.mountLibrary(host,view);if(host.isConnected)clinicalDispose=dispose;else dispose();
+    const dispose=await m.mountLibrary(host,view,session.user.id);if(host.isConnected)clinicalDispose=dispose;else dispose();
   }catch(e){if(host.isConnected)host.textContent='The library preview could not load. '+err(e)}
 }
 async function showStations(view){
   content().innerHTML='<div class="eyebrow">Practical examination</div><h1>'+(view==='viva'?'Viva examiner':'OSCE / OSPE stations')+'</h1><div id="stations-host"></div>';
   const host=byId('stations-host');
-  try{const m=await import('./station-workspace.mjs');if(host.isConnected)clinicalDispose=m.mountStations(host,view)}
+  try{const m=await import('./station-workspace.mjs');if(host.isConnected)clinicalDispose=m.mountStations(host,view,session.user.id)}
   catch(e){if(host.isConnected)host.textContent='The station preview could not load. '+err(e)}
 }
 async function showLabs(){
   content().innerHTML='<div class="eyebrow">Diagnostic workspace</div><h1>Diagnostic laboratory</h1><div id="labs-host"></div>';
   const host=byId('labs-host');
-  try{const m=await import('./lab-workspace.mjs');if(host.isConnected)clinicalDispose=m.mountLabs(host)}
+  try{const m=await import('./lab-workspace.mjs');if(host.isConnected)clinicalDispose=m.mountLabs(host,session.user.id)}
   catch(e){if(host.isConnected)host.textContent='The laboratory preview could not load. '+err(e)}
 }
 async function showHospital(){
   content().innerHTML='<div class="eyebrow">Clinical simulation</div><h1>Virtual hospital</h1><div id="hospital-host"></div>';
   const host=byId('hospital-host');
-  try{const m=await import('./hospital-workspace.mjs');if(host.isConnected)clinicalDispose=m.mountHospital(host)}
+  try{const m=await import('./hospital-workspace.mjs');if(host.isConnected)clinicalDispose=m.mountHospital(host,session.user.id)}
   catch(e){if(host.isConnected)host.textContent='The hospital preview could not load. '+err(e)}
 }
 async function showClinical(workspace){
@@ -99,7 +99,7 @@ async function showClinical(workspace){
   try{
     const module=await import('./clinical-workspaces.js');
     if(!host.isConnected)return;
-    clinicalDispose=module.mountClinical(host,workspace);
+    clinicalDispose=module.mountClinical(host,workspace,session.user.id);
   }catch(e){if(host.isConnected)host.textContent='The preview could not load. '+err(e)}
 }
 async function showAnatomy(){

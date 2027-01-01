@@ -1,4 +1,5 @@
 import {escapeHTML as e} from './study-engine.mjs';
+import {recordActivity,newActivityRun} from './activity-store.mjs';
 const stations=[
   {id:'history',type:'OSCE',title:'Breathlessness history',seconds:300,
    prompt:'Take a focused history from a fictional adult reporting breathlessness.',
@@ -36,15 +37,15 @@ export function stationResult(station,checked){
   const selected=new Set(checked);
   return {marked:station.items.filter((_,i)=>selected.has(i)).length,total:station.items.length};
 }
-export function mountStations(host,view='stations'){
-  let station=null,timer=null,deadline=0,done=false,checks=new Set(),notes='',follow=0,followNotes='';
+export function mountStations(host,view='stations',scope){
+  let station=null,timer=null,deadline=0,done=false,checks=new Set(),notes='',follow=0,followNotes='',run=null,saved=false;
   function stop(){if(timer)clearInterval(timer);timer=null}
   function list(){
     stop();station=null;
     host.innerHTML=`<p class="notice">Development preview · Self-assessment only. Physical skills cannot be observed here.</p>
       <div class="study-cards">${stations.filter(s=>view==='viva'?s.type==='Viva':s.type!=='Viva').map(s=>`<button class="card study-choice" data-station="${s.id}"><small>${e(s.type)}</small><strong>${e(s.title)}</strong><span>Start timed station →</span></button>`).join('')}</div>`;
     host.querySelectorAll('[data-station]').forEach(b=>b.onclick=()=>{
-      station=stations.find(s=>s.id===b.dataset.station);checks=new Set();notes='';followNotes='';follow=0;done=false;
+      station=stations.find(s=>s.id===b.dataset.station);checks=new Set();notes='';followNotes='';follow=0;done=false;saved=false;run=newActivityRun();
       deadline=Date.now()+station.seconds*1000;active();
     });
   }
@@ -68,14 +69,16 @@ export function mountStations(host,view='stations'){
     host.innerHTML=`<section class="card"><h2>Station review</h2><p>${e(station.reference)}</p>
       <p>Your response</p><blockquote>${e(notes||'No response recorded.')}</blockquote>
       <h3>Self-marking checklist</h3><p>Tick only actions you described or performed. This score is self-reported.</p>
-      ${station.items.map((item,i)=>`<label class="check"><input type="checkbox" data-check="${i}" ${checks.has(i)?'checked':''}> ${e(item)}</label>`).join('')}
-      <p id="station-score" role="status"></p><h3>Viva follow-up</h3><p id="follow-question">${e(station.viva[follow])}</p>
+      ${station.items.map((item,i)=>`<label class="check"><input type="checkbox" data-check="${i}" ${checks.has(i)?'checked':''} ${saved?'disabled':''}> ${e(item)}</label>`).join('')}
+      <p id="station-score" role="status"></p><button id="station-save" ${saved?'disabled':''}>${saved?'Result saved':'Save self-marked result'}</button><h3>Viva follow-up</h3><p id="follow-question">${e(station.viva[follow])}</p>
       <label>Follow-up response<textarea id="follow-response" rows="3"></textarea></label>
       <button id="follow-reveal">Reveal guidance</button><p id="follow-guide" hidden></p>
       <button id="follow-next">Next follow-up</button><button id="station-back">Station list</button>
       <p><a href="${e(station.source)}" target="_blank" rel="noopener noreferrer">Reference ↗</a></p></section>`;
     function score(){const r=stationResult(station,checks);host.querySelector('#station-score').textContent=`Self-marked: ${r.marked}/${r.total}`}
     host.querySelectorAll('[data-check]').forEach(b=>b.onchange=()=>{const i=Number(b.dataset.check);b.checked?checks.add(i):checks.delete(i);score()});
+    host.querySelector('#station-save').onclick=()=>{saved=true;const r=stationResult(station,checks);recordActivity(scope,{kind:station.type==='Viva'?'viva':'station',reference:station.id,run,score:r.marked,total:r.total});
+      host.querySelector('#station-save').textContent='Result saved';host.querySelector('#station-save').disabled=true;host.querySelectorAll('[data-check]').forEach(b=>b.disabled=true)};
     host.querySelector('#follow-response').value=followNotes;
     host.querySelector('#follow-response').oninput=ev=>{followNotes=ev.target.value};
     host.querySelector('#follow-reveal').onclick=()=>{const p=host.querySelector('#follow-guide');p.textContent=guidance[station.id][follow];p.hidden=false};

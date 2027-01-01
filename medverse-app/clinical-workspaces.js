@@ -1,5 +1,6 @@
 import {diseases} from './clinical-preview.js';
 import {mountTreatment} from './treatment-workspace.mjs';
+import {recordActivity,newActivityRun} from './activity-store.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function schematic(type,stage){
   const fill=['#d3a29a','#b87569','#994e46'][stage];
@@ -28,7 +29,7 @@ function schematic(type,stage){
     <rect width="400" height="210" fill="#f5f1ed"/><rect width="400" height="210" fill="url(#clinical-grid)"/>
     <g class="schematic-shape">${shape}</g></svg>`;
 }
-export function mountClinical(host,workspace){
+export function mountClinical(host,workspace,scope){
   let timer=null,stage=0,playing=false,selected=diseases[0];
   const recalled=new Set();
   function stop(){if(timer)clearInterval(timer);timer=null;playing=false}
@@ -72,12 +73,12 @@ export function mountClinical(host,workspace){
     }
     host.querySelector('#disease-search').oninput=filter;
     host.querySelector('#disease-system').onchange=filter;
-    host.querySelector('#recall-done').onclick=()=>{recalled.add(selected.id);host.querySelector('#recall-done').disabled=true;host.querySelector('#recall-done').textContent='Recall recorded';host.querySelector('#disease-count').textContent=`${recalled.size} of ${diseases.length} recall checks completed this visit`};
+    host.querySelector('#recall-done').onclick=()=>{recalled.add(selected.id);recordActivity(scope,{kind:'disease',reference:selected.id,run:newActivityRun(),score:1,total:1});host.querySelector('#recall-done').disabled=true;host.querySelector('#recall-done').textContent='Recall recorded';host.querySelector('#disease-count').textContent=`${recalled.size} of ${diseases.length} recall checks completed this visit`};
     host.querySelector('#clinical-play').onclick=play;
     host.querySelector('#clinical-replay').onclick=()=>{stop();stage=0;play()};
     host.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{stop();stage=Number(b.dataset.stage);draw()});
     draw();
   }
-  if(workspace==='disease')disease();else return mountTreatment(host);
+  if(workspace==='disease')disease();else return mountTreatment(host,scope);
   return stop;
 }

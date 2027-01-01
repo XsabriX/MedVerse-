@@ -9,3 +9,4 @@
 - Added automated checks and documented deployment limitations.
 - Reconciled the connected MCQ core with the existing Supabase schema and deployed it to the existing Pages project.
 - Added searchable draft disease lessons and seven two-step treatment cases in the isolated demo.
+- Added confirmation-email resend to the connected core and local activity tracking, library export and release checklists to the locked previews.

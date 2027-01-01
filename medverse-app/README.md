@@ -8,7 +8,7 @@ Install Node.js 20.19 or newer. No package installation is required.
 
 ~~~sh
 node tools/fetch-anatomy.cjs
-node --test test/core.test.cjs test/import.test.cjs test/build.test.cjs test/anatomy.test.cjs test/clinical.test.cjs test/hospital.test.cjs test/workspaces.test.cjs test/treatment.test.cjs
+node --test test/core.test.cjs test/import.test.cjs test/build.test.cjs test/anatomy.test.cjs test/clinical.test.cjs test/hospital.test.cjs test/workspaces.test.cjs test/treatment.test.cjs test/activity.test.cjs test/auth.test.cjs
 node server.cjs --demo
 ~~~
 

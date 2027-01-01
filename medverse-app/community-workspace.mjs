@@ -1,7 +1,9 @@
 import {escapeHTML as e} from './study-engine.mjs';
 import {localService,personas} from './study-service.mjs';
 import {progression} from './progression.mjs';
-export function mountCommunity(host,view,questions){
+import {readActivity,summarizeActivity} from './activity-store.mjs';
+import {releaseReadiness} from './release-readiness.mjs';
+export function mountCommunity(host,view,questions,scope){
   let actor=sessionStorage.getItem('mv-sandbox-persona')||'student-a',room=null,disposed=false;
   if(!personas.some(p=>p.id===actor))actor='student-a';
   const service=()=>localService(actor,questions);
@@ -88,6 +90,10 @@ export function mountCommunity(host,view,questions){
       <label><input id="cosmetic" type="checkbox" ${localStorage.getItem(key)==='on'?'checked':''} ${unlocked?'':'disabled'}> Unlock study frame</label>
       <p>Ranks are study milestones and do not represent professional qualifications.</p></section>`;
     const box=body().querySelector('#cosmetic');box.onchange=()=>{localStorage.setItem(key,box.checked?'on':'off');host.classList.toggle('study-frame',box.checked)};
+    const rows=readActivity(scope);body().insertAdjacentHTML('beforeend',`<section class="card"><h2>Local study activity</h2>
+      <p>Preview activities for the signed-in workspace. Self-marked and recall entries are separate from MCQ XP.</p>
+      ${summarizeActivity(rows).map(r=>`<p>${e(r.kind)} · ${r.sessions} sessions · ${r.score}/${r.total} checks</p>`).join('')}
+      <details><summary>Recent activity</summary>${rows.slice(0,20).map(r=>`<p>${e(r.kind)} · ${e(r.reference)} · ${r.score}/${r.total} · ${e(new Date(r.at).toLocaleDateString())}</p>`).join('')||'<p>No activity recorded.</p>'}</details></section>`);
     host.classList.toggle('study-frame',unlocked&&localStorage.getItem(key)==='on');
   }
   async function admin(){
@@ -105,6 +111,8 @@ export function mountCommunity(host,view,questions){
       <pre>${e(JSON.stringify({original:r.original,proposal:r.proposal,source:r.source,license:r.license},null,2))}</pre>
       ${r.status==='pending'?`<button data-approve="${e(r.id)}">Approve</button><button data-reject="${e(r.id)}">Reject</button>`:''}</details>`).join('')||'<p>No reviews.</p>'}
       <h3>Audit log</h3>${a.audit.map(x=>`<p>${e(x.action)} · ${e(x.created_at)}</p>`).join('')||'<p>No actions recorded.</p>'}</section>`;
+    body().insertAdjacentHTML('beforeend',`<section class="card"><h2>Release readiness</h2><p>Local review checklist. Production remains locked until independent review and staging verification.</p>
+      ${releaseReadiness.map(r=>`<details><summary>${e(r.name)} · ${e(r.status)}</summary><p>${e(r.requirement)}</p></details>`).join('')}</section>`);
     const q=s=>body().querySelector(s);
     body().querySelectorAll('[data-feature]').forEach(b=>b.onchange=()=>run('admin:feature',{target:b.dataset.feature,enabled:b.checked}));
     body().querySelectorAll('[data-access]').forEach(b=>b.onchange=()=>run('admin:access',{target:b.dataset.access,enabled:b.checked}));

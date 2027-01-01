@@ -1,6 +1,7 @@
 import {labCases,heartRate} from './lab-data.mjs';
 import {escapeHTML as e} from './study-engine.mjs';
-export function mountLabs(host){
+import {recordActivity,newActivityRun} from './activity-store.mjs';
+export function mountLabs(host,scope){
   let imageURL=null,points=[],drag=null,zoom=1,pan=[0,0],mark=null;
   const release=()=>{if(imageURL)URL.revokeObjectURL(imageURL);imageURL=null};
   function tabs(active){
@@ -27,8 +28,14 @@ export function mountLabs(host){
       <polyline points="${wave}" stroke="#222" stroke-width="2" fill="none"/><g id="ecg-marks"></g></svg>
       <p id="ecg-result" role="status">Select two points on the strip.</p>
       <div class="actions"><button id="ecg-reset">Reset measurements</button><button id="ecg-reveal">Reveal rhythm explanation</button></div>
-      <p id="ecg-explain" hidden>Regular synthetic rhythm at 75 beats/min. Rate = 60 ÷ R–R interval in seconds. This is a measurement exercise, not a clinical ECG.</p>
+      <p id="ecg-explain" hidden>Regular synthetic rhythm at 75 beats/min. Rate = 60 ÷ R-R interval in seconds. This is a measurement exercise, not a clinical ECG.</p>
       <a href="https://www.nhlbi.nih.gov/health/heart-tests" target="_blank" rel="noopener noreferrer">ECG reference ↗</a></section>`;
+    body.insertAdjacentHTML('beforeend','<section class="card"><label>Estimated R–R interval (seconds)<input id="rr-input" type="number" min="0.01" step="0.01"></label><button id="rr-check">Check estimate</button><p id="rr-feedback" role="status"></p></section>');
+    const run=newActivityRun();body.querySelector('#rr-check').onclick=()=>{
+      const n=Number(body.querySelector('#rr-input').value);if(!Number.isFinite(n)||n<=0){body.querySelector('#rr-feedback').textContent='Enter a positive interval.';return}
+      const correct=Math.abs(n-rr)<=0.05;body.querySelector('#rr-feedback').textContent=correct?'Within 0.05 s of the reference.':'Reference interval is 0.80 s.';
+      recordActivity(scope,{kind:'diagnostics',reference:'ecg-rr',run,score:Number(correct),total:1});body.querySelector('#rr-check').disabled=true;
+    };
     const svg=body.querySelector('svg'),marks=body.querySelector('#ecg-marks'),result=body.querySelector('#ecg-result');
     function refresh(){
       marks.innerHTML=points.map(x=>`<path d="M${x} 0V170" stroke="#1265bd" stroke-width="2"/>`).join('');
@@ -43,6 +50,7 @@ export function mountLabs(host){
     let c=labCases[0];
     function show(){
       const other=labCases[(labCases.indexOf(c)+1)%labCases.length];
+      const run=newActivityRun();let answered=false;
       body.innerHTML=`<section class="card"><label for="lab-select">Investigation</label>
         <select id="lab-select">${labCases.map(x=>`<option ${x===c?'selected':''}>${e(x.type)}</option>`).join('')}</select>
         <h2>Interpret the findings</h2><p>${e(c.findings)}</p>
@@ -50,6 +58,7 @@ export function mountLabs(host){
         <div id="lab-feedback" role="status"></div><a href="${e(c.source)}" target="_blank" rel="noopener noreferrer">Reference ↗</a></section>`;
       body.querySelector('#lab-select').onchange=ev=>{c=labCases.find(x=>x.type===ev.target.value);show()};
       body.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{
+        if(!answered){answered=true;recordActivity(scope,{kind:'diagnostics',reference:'lab-'+c.id,run,score:Number(Number(b.dataset.answer)===c.id),total:1})}
         body.querySelector('#lab-feedback').innerHTML=`<div class="notice"><strong>${Number(b.dataset.answer)===c.id?'Appropriate interpretation':'Review the pattern'}</strong><p>${e(c.interpretation)}. ${e(c.reason)}</p></div>`;
       });
     }show();

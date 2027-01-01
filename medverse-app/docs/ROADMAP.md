@@ -7,12 +7,12 @@
 | 3. 3D anatomy | Local reference viewer | Validate anatomical coverage and accuracy, assess performance on phones, and add appropriately licensed female reference anatomy. Locked in release. |
 | 4. Disease laboratory | Local preview | Fifteen draft lessons, search, filters, stage controls and recall checks. Obtain clinical review and validate the animations. |
 | 5. Treatment arena | Local preview | Seven two-step fictional cases with feedback and retries. Obtain clinical review and expand contraindication and follow-up coverage. |
-| 6. Virtual hospital | Local preview | Eight fictional cases. Obtain clinical review and validate branching. |
-| 7. Diagnostics | Local preview | Synthetic ECG and lab patterns, local image viewer. Add licensed clinical images and clinical review. |
-| 8. OSPE and OSCE | Local preview | Timed self-marked stations and viva prompts. Expand and clinically review rubrics. |
-| 9. Tutor and mind maps | Local preview | Source-linked lessons, notes, maps and flashcards. Review clinical content. |
-| 10. Medical library | Local preview | Browser-local PDF/text import, bookmarks and annotations. PDF search/highlighting depends on the browser viewer. |
-| 11. Groups and gamification | Local sandbox | Draft SQL and sandbox UI. Test migrations and authorization in staging before enabling. |
-| 12. Administration and release | Local sandbox | Draft admin SQL and review UI. Validate migrations, operational monitoring and recovery in staging. |
+| 6. Virtual hospital | Local preview | Eight fictional cases with local activity history. Obtain clinical review and validate branching. |
+| 7. Diagnostics | Local preview | Synthetic ECG interval practice, lab patterns and local image viewer. Add licensed clinical images and clinical review. |
+| 8. OSPE and OSCE | Local preview | Timed self-marked stations, saved results and viva prompts. Expand and clinically review rubrics. |
+| 9. Tutor and mind maps | Local preview | Source-linked lessons, recall tracking, notes, maps and flashcards. Review clinical content. |
+| 10. Medical library | Local preview | Browser-local PDF/text import, bookmarks, annotations and study-text export. PDF search/highlighting depends on the browser viewer. |
+| 11. Groups and gamification | Local sandbox | Draft SQL, sandbox UI and combined local activity summary. Test migrations and authorization in staging before enabling. |
+| 12. Administration and release | Local sandbox | Draft admin SQL, review UI and release-readiness checklist. Validate migrations, operational monitoring and recovery in staging. |
 
 The connected MCQ core is live. Anatomy and phases 3–12 remain locked in the public release. Free-tier availability depends on current provider quotas and usage. Check limits before enabling new services.
