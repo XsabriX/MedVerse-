@@ -1,6 +1,6 @@
 # MedVerse Study Workspace
 
-MedVerse is a responsive medical study workspace with an MCQ arena and a rotatable 3D anatomy explorer. This is a local development snapshot derived from the earlier v0.7 source. The currently deployed v0.8 source has not been reconciled with this snapshot.
+MedVerse is a responsive medical study workspace with a connected MCQ Arena and development previews for anatomy and clinical study tools. The allowlisted MCQ core is deployed at https://medverse-60o.pages.dev/.
 
 ## Run locally
 
@@ -8,7 +8,7 @@ Install Node.js 20.19 or newer. No package installation is required.
 
 ~~~sh
 node tools/fetch-anatomy.cjs
-node --test test/core.test.cjs test/import.test.cjs test/build.test.cjs test/anatomy.test.cjs test/clinical.test.cjs test/hospital.test.cjs test/workspaces.test.cjs
+node --test test/core.test.cjs test/import.test.cjs test/build.test.cjs test/anatomy.test.cjs test/clinical.test.cjs test/hospital.test.cjs test/workspaces.test.cjs test/treatment.test.cjs
 node server.cjs --demo
 ~~~
 
@@ -45,6 +45,6 @@ Anatomy and all clinical, practical, library, collaboration and administration p
 
 The connected app relies on Supabase Auth and row-level security. Verify policies in a staging project before deployment. The browser receives answer keys for self-study, so exam mode cannot provide secure proctoring. Do not upload private backups, credentials or question-bank exports to GitHub. Review content rights and clinical accuracy before publishing new materials.
 
-Before replacing the live site, reconcile this source with the deployed version, test real account confirmation and permissions in staging, and prepare a rollback to the previous deployment. See [architecture](docs/ARCHITECTURE.md).
+The production release uses the existing Supabase project. Independent real sign-in, confirmation and recovery checks remain pending. See the [checkpoint](docs/DEVELOPMENT-CHECKPOINT.md) for the rollback deployment and [architecture](docs/ARCHITECTURE.md) for release boundaries.
 
 The draft SQL migrations in `migrations/` must be reviewed and tested in staging in numeric order. They do not run during a build. Their new features default to disabled. See [migration notes](docs/MIGRATIONS.md).

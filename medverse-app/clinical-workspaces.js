@@ -1,4 +1,5 @@
-import {diseases,treatmentCases} from './clinical-preview.js';
+import {diseases} from './clinical-preview.js';
+import {mountTreatment} from './treatment-workspace.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function schematic(type,stage){
   const fill=['#d3a29a','#b87569','#994e46'][stage];
@@ -29,6 +30,7 @@ function schematic(type,stage){
 }
 export function mountClinical(host,workspace){
   let timer=null,stage=0,playing=false,selected=diseases[0];
+  const recalled=new Set();
   function stop(){if(timer)clearInterval(timer);timer=null;playing=false}
   function draw(){
     host.querySelector('.clinical-figure').innerHTML=schematic(selected.diagram,stage);
@@ -48,41 +50,34 @@ export function mountClinical(host,workspace){
   function disease(){
     stop();stage=0;
     host.innerHTML=`<div class="notice">Development preview · Clinical review pending. Schematics are illustrative.</div>
+      <div class="row"><div><label for="disease-search">Find a disease</label><input id="disease-search" type="search" placeholder="Search disease or system"></div>
+      <div><label for="disease-system">System</label><select id="disease-system"><option value="">All systems</option>${[...new Set(diseases.map(d=>d.system))].sort().map(s=>`<option>${esc(s)}</option>`).join('')}</select></div></div>
       <label for="disease-select">Disease</label><select id="disease-select">${diseases.map(d=>`<option value="${d.id}" ${d.id===selected.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select>
+      <p id="disease-count" role="status">${recalled.size} of ${diseases.length} recall checks completed this visit</p>
       <div class="clinical-layout"><section class="card"><div class="clinical-figure"></div>
       <div class="row"><small class="stage-count"></small><div class="actions"><button id="clinical-play">Play</button><button id="clinical-replay">Replay</button></div></div>
       <div class="actions">${selected.stages.map((_,i)=>`<button data-stage="${i}">${i+1}</button>`).join('')}</div><p class="stage-text" aria-live="polite"></p>
       </section><section class="card clinical-notes"><h2>${esc(selected.name)}</h2>
       ${[['Definition',selected.definition],['Normal physiology',selected.normal],['Clinical features',selected.features],['Investigations',selected.tests],
       ['Management overview',selected.management],['Complications',selected.complications],['Common trap',selected.trap],['Recall hook',selected.hook]].map(([k,v])=>`<h3>${k}</h3><p>${esc(v)}</p>`).join('')}
-      <details><summary>Recall checkpoint</summary><p>Explain the mechanism in your own words, then check the recall hook above.</p></details>
+      <details><summary>Recall checkpoint</summary><p>Explain the mechanism and name one investigation from memory.</p><details><summary>Reveal reference</summary><p>${esc(selected.hook)} ${esc(selected.tests)}</p></details>
+      <button id="recall-done" ${recalled.has(selected.id)?'disabled':''}>${recalled.has(selected.id)?'Recall recorded':'Mark recall complete'}</button></details>
       <a href="${esc(selected.source)}" target="_blank" rel="noopener noreferrer">Clinical source ↗</a></section></div>`;
     host.querySelector('#disease-select').onchange=e=>{selected=diseases.find(d=>d.id===e.target.value);disease()};
+    function filter(){
+      const q=host.querySelector('#disease-search').value.toLowerCase().trim(),system=host.querySelector('#disease-system').value;
+      const matches=diseases.filter(d=>(!system||d.system===system)&&(!q||`${d.name} ${d.system}`.toLowerCase().includes(q)));
+      const list=host.querySelector('#disease-select');list.innerHTML=matches.length?(matches.some(d=>d.id===selected.id)?'':'<option value="" selected>Choose a disease</option>')+matches.map(d=>`<option value="${d.id}" ${d.id===selected.id?'selected':''}>${esc(d.name)}</option>`).join(''):'<option value="">No matches</option>';
+      list.disabled=!matches.length;
+    }
+    host.querySelector('#disease-search').oninput=filter;
+    host.querySelector('#disease-system').onchange=filter;
+    host.querySelector('#recall-done').onclick=()=>{recalled.add(selected.id);host.querySelector('#recall-done').disabled=true;host.querySelector('#recall-done').textContent='Recall recorded';host.querySelector('#disease-count').textContent=`${recalled.size} of ${diseases.length} recall checks completed this visit`};
     host.querySelector('#clinical-play').onclick=play;
     host.querySelector('#clinical-replay').onclick=()=>{stop();stage=0;play()};
     host.querySelectorAll('[data-stage]').forEach(b=>b.onclick=()=>{stop();stage=Number(b.dataset.stage);draw()});
     draw();
   }
-  function treatment(){
-    const c=treatmentCases[0];
-    host.innerHTML=`<div class="notice">Development preview · Clinical review pending. Fictional educational case.</div>
-      <div class="card"><h2>${esc(c.title)}</h2><p>${esc(c.context)}</p>
-      <div class="treatment-options">${c.options.map((o,i)=>`<button draggable="true" data-drug="${i}">${esc(o.name)}</button>`).join('')}</div>
-      <div id="patient-drop" tabindex="0" class="patient-drop">Select a treatment or drag it here</div>
-      <div id="treatment-feedback" role="status"></div><a href="${esc(c.source)}" target="_blank" rel="noopener noreferrer">IDSA guideline ↗</a></div>`;
-    const drop=host.querySelector('#patient-drop');
-    function choose(i){
-      const option=c.options[i];if(!option)return;
-      host.querySelector('#treatment-feedback').innerHTML=`<h3>${option.appropriate?'Appropriate option':'Review this choice'}</h3>
-        <p>${esc(option.reason)}</p><p>${esc(c.followup)}</p>`;
-    }
-    host.querySelectorAll('[data-drug]').forEach(b=>{
-      b.onclick=()=>choose(Number(b.dataset.drug));
-      b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.drug);
-    });
-    drop.ondragover=e=>e.preventDefault();
-    drop.ondrop=e=>{e.preventDefault();const v=e.dataTransfer.getData('text/plain');if(/^\d+$/.test(v))choose(Number(v))};
-  }
-  if(workspace==='disease')disease();else treatment();
+  if(workspace==='disease')disease();else return mountTreatment(host);
   return stop;
 }

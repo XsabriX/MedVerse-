@@ -156,13 +156,3 @@ export const diseases=[
     'Ileus can mimic obstruction without a mechanical blockage.',
     'Blocked transit causes upstream accumulation.')
 ];
-export const treatmentCases=[{
-  id:'oral-candida',title:'Mild oral candidiasis',source:'https://www.idsociety.org/practice-guideline/candidiasis/',
-  context:'Educational adult case with mild oropharyngeal candidiasis, no swallowing difficulty and no known drug allergy. A clinician has confirmed the diagnosis.',
-  options:[
-    {name:'Nystatin oral suspension',appropriate:true,reason:'A topical antifungal is an accepted option for mild oropharyngeal candidiasis.'},
-    {name:'Amoxicillin',appropriate:false,reason:'This antibacterial does not treat Candida and can disrupt normal flora.'},
-    {name:'Aciclovir',appropriate:false,reason:'This antiviral acts against certain herpesviruses and does not treat Candida.'}
-  ],
-  followup:'Response is assessed over days. Persistent symptoms, swallowing difficulty or immunosuppression warrant clinical reassessment.'
-}];

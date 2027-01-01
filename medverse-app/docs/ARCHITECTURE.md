@@ -6,7 +6,7 @@
 
 The browser uses Supabase Auth and reads approved questions, chapters, the current user's attempts and bookmarks. User writes must be constrained by server-side RLS. Session recovery uses session storage scoped to the signed-in user. Goal preferences and display settings use local storage.
 
-The anatomy viewer dynamically loads Three.js and the required compressed mesh chunks. A pinned manifest and downloader verify source hashes. Geometry is supplied by the credited BodyParts3D adaptation. The viewer does not establish clinical validation.
+The local anatomy viewer dynamically loads Three.js and the required compressed mesh chunks. A pinned manifest and downloader verify source hashes. Geometry is supplied by the credited BodyParts3D adaptation. The viewer does not establish clinical validation. The public release excludes the anatomy viewer and clinical modules.
 
 ## Build and data
 

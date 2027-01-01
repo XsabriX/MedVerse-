@@ -1,36 +1,31 @@
 # MedVerse development checkpoint
 
-## Resume status
+## Completed
 
-The existing `medverse-app` workspace is the implementation. It originated from v0.7 and has not been reconciled with the current deployed source. Do not overwrite the live deployment or apply draft migrations without staging checks.
+- Preserved the existing local workspace and a pre-release snapshot of the previous public static site in the private backup directory. The backup includes private configuration and must stay outside Git.
+- Published source to the GitHub `development/core-and-study-workspaces` branch. The default branch was left unchanged.
+- Deployed the allowlisted, connected MCQ core to the existing Cloudflare Pages project at https://medverse-60o.pages.dev/ . A tested preview is at https://medverse-core-review.medverse-60o.pages.dev/ .
+- The production deployment is https://961ba821.medverse-60o.pages.dev/ .
+- Reused the existing Supabase project and its question IDs, accounts, attempts, bookmarks and session history. No database migrations or question imports were run during this release.
+- The live signed-in dashboard showed 1,226 questions in 12 chapters and retained seven attempts, one bookmark and session history. The live performance view loaded successfully.
+- Expanded the local Disease Lab to 15 draft lessons with search, system filtering, animated stage controls and recall checks. Expanded Treatment Arena to seven fictional cases with two decisions each, feedback, retries and completion tracking.
+- Preserved local anatomy, virtual hospital, diagnostics, practical stations, tutor, library, collaboration, progression and administration previews.
 
-## Completed locally
+## Verification and limits
 
-- MCQ Arena, personal analytics, session recovery and local import staging.
-- Rotatable licensed adult male anatomy reference viewer.
-- Fourteen disease previews and one treatment case.
-- Eight fictional hospital scenarios, diagnostic tools, timed practical stations and viva guidance.
-- Private local library, flashcards, notes, maps and structured tutor.
-- Local collaboration, progression and administration sandboxes.
-- Draft SQL migrations for rooms, rewards and administration. They have not been run against Supabase.
+- 20 automated tests passed. Isolated browser checks covered treatment feedback and completion, disease filtering and stage navigation. The production dashboard and performance view were checked in the existing signed-in browser session.
+- A read-only SQL audit simulated two verified identities and passed approved-question access and cross-user read isolation checks. Actual independent password sign-in, email delivery, signup and recovery remain unverified.
+- The local Surgery staging run retained 1,226 unique valid records. This does not establish complete source-site coverage. No bank exports or student records are in Git.
+- Clinical previews and draft migrations remain excluded from the public build. Anatomy and clinical content need independent review. No paid resources were purchased.
+- The previous production deployment is `623fe551-d4dd-4b2d-8d2d-4cca0fa3c26d` and is available at https://623fe551.medverse-60o.pages.dev/ for rollback.
 
-## Verification
+## Modified areas
 
-- 18 automated tests passed on the resumed workspace.
-- The original Surgery staging report contains 1,226 unique records. Recheck the source CSV before any import.
-- Prior browser checks used isolated fixtures. Independent live accounts have not been verified.
+The connected core includes session-history compatibility in `app.js` and `arena.js`, and an updated public build allowlist. Local clinical changes are in `clinical-preview.js`, `clinical-workspaces.js`, `treatment-plans.mjs`, `treatment-workspace.mjs`, `server.cjs` and the clinical tests. See Git history for the full file list. Private backups, configuration and source banks stay outside Git.
 
-## Deployment status
+## Pending and exact next action
 
-- Live site remains at https://medverse-60o.pages.dev/ . This workspace has not been deployed.
-- No GitHub source commit has been verified yet.
-- Clinical previews, collaboration sandbox, and draft migrations are excluded from the public build.
-- Production database and email configuration have not been changed during this resume.
-
-## Exact next action
-
-Inspect the live source and deployment configuration using the existing authorized accounts, reconcile the schema and source with this workspace, then build a disconnected preview and test the connected build in staging. Publish only after the release checks pass. Keep all unreviewed modules locked.
-
-## Changed areas
-
-See the local source files, `docs/`, `migrations/`, and `test/`. Keep backups, local configuration, and original question banks outside GitHub.
+1. Have a second authorized test student sign in independently on the live site and verify their own dashboard and progress. Test confirmation and password recovery using controlled email addresses.
+2. Obtain clinician review of each draft lesson, treatment decision and anatomy model. Record approvals and corrections before enabling any clinical workspace publicly.
+3. Validate phases 6–12 with reviewed content and staging authorization tests. Draft room, reward and administration migrations require separate staging review before production use.
+4. Review the development branch and merge it into the default branch when ready. Monitor the live core and retain the previous deployment for rollback.
