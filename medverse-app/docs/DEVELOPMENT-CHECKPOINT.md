@@ -1,5 +1,25 @@
 # MedVerse development checkpoint
 
+## Smart Study Engine release - 2 January 2027
+
+Production https://medverse-60o.pages.dev/ (https://fda41e78.medverse-60o.pages.dev/), preview https://medverse-smart-study.medverse-60o.pages.dev/ (https://17c841b1.medverse-60o.pages.dev/). All six changed live application assets were independently fetched and matched to the tested release. The existing tab initially served cached previous assets; a release query refresh loaded the new navigation successfully.
+
+Completed: algorithmic daily original-question sessions using overdue concepts, repeated mistakes, chapter accuracy, unseen questions, selected subjects, time budgets and objectives. Fresh originals on due concepts replace seen stems when available. Examination dates drive countdowns, daily available-bank coverage targets and a seven-day schedule bounded by the examination date. No frequency data or official syllabus mapping is invented.
+
+The searchable disease index reuses the seven checked profiles and five licensed images, with anatomy, rapid review, source references, self-assessed disease flashcards and related original sessions. Missing diagnostic criteria and unreviewed clinical connections are explicit. Full anatomy, diagnostics, hospital, treatment and station workspaces remain locked publicly. The index is a partial encyclopedia, not a complete disease database.
+
+Unified learning progression combines saved MCQ attempts, revision flashcard references and device-local disease/rapid/recall activity plus existing local simulation activity. XP deduplicates by original correct answer and learning type/concept. Daily missions, levels, achievements, subject evidence and weak chapters are functional. The transparent readiness indicator is unvalidated and explicitly distinct from measured performance. Study settings and supplemental activity are device-local and account-scoped. They do not yet sync across devices. Competitive rewards are not implemented.
+
+CMS implementation: content-cms.mjs validates imports and duplicates and preserves original keys. admin-content-workspace.mjs provides a protected RPC-driven staging UI. Draft migration 005_content_cms_staging.sql enforces server-owned role assignments, independent clinical review, immutable original/proposal snapshots, audit logs and staging student flags. It has NOT been installed or tested against a live database. It is excluded from the public build. Publishing, actual suspension and workspace unlocking remain disabled. Existing admin sandbox remains unchanged.
+
+Tests: all 43 automated tests passed. Browser tests on the private original-bank fixture verified preference saving, countdown, budget shortfall, personalized session launch, disease search, related-resource cards and self-assessed recall. Hosted preview sign-in loaded without errors. Live planner and subject/chapter progression loaded from the existing account, retaining 1,226 questions, 12 chapters, seven attempts and one bookmark. No production answers were submitted. Native mobile, email delivery and new independent-account tests remain pending. No new database migration or Brevo setting was applied, and no paid service was added. Build contains 12 application files plus public config/headers, without banks, credentials or student records.
+
+Modified: smart-study.js, smart-study-ui.js, arena.js, revision-ui.js, revision.css, index.html, public-files.cjs, server.cjs, content-cms.mjs, admin-content-workspace.mjs, migrations/005_content_cms_staging.sql, two new test files and docs. Tested ZIP: private-backups/smart-study-release.zip. Previous full recovery bundle: private-backups/medverse-review-layout-deployed.bundle. Rollback frontend: https://3c7156ab.medverse-60o.pages.dev/ .
+
+Next work is the user's complete master brief in Library Pasted text(1).txt, ID libfile_498ca9a107808191919438d236536d97, read in full on 2 January. See MASTER-SCOPE.md. Exact next action: validate the draft CMS authorization workflow in an isolated rollback transaction or a dedicated staging database, without assigning persistent production administrator privileges. In parallel, foundation gaps include account data export/settings and reliable asset refresh. Preserve the existing core. Clinical review and administrator identity provisioning must remain explicit release gates.
+
+
+
 ## Screenshot-aligned explanation release - 2 January 2027
 
 The requested paired-image layout is deployed at https://medverse-60o.pages.dev/ (production https://3c7156ab.medverse-60o.pages.dev/). Preview https://medverse-review-layout.medverse-60o.pages.dev/ (https://1c00e61e.medverse-60o.pages.dev/) loaded without browser errors. Live bytes of all four changed application assets were independently fetched and matched against the tested release.

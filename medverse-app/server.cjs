@@ -5,7 +5,7 @@ const allowed=new Set([...require('./tools/public-files.cjs'),...(args.has('--de
 const demoFiles=new Set(['test/mock-supabase.js','test/demo-config.js','clinical-preview.js','clinical-workspaces.js',
   'hospital-cases.mjs','hospital-workspace.mjs','study-engine.mjs','lab-data.mjs','lab-workspace.mjs','station-workspace.mjs',
   'library-store.mjs','library-workspace.mjs','community-workspace.mjs','study-service.mjs','progression.mjs',
-  'treatment-plans.mjs','treatment-workspace.mjs','activity-store.mjs','release-readiness.mjs']);
+  'treatment-plans.mjs','treatment-workspace.mjs','activity-store.mjs','release-readiness.mjs','content-cms.mjs','admin-content-workspace.mjs']);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
   '.json':'application/json','.gz':'application/gzip','.md':'text/plain; charset=utf-8','.txt':'text/plain; charset=utf-8'};
 const port=Number(process.env.PORT||4173);

@@ -1,3 +1,7 @@
+# Smart study verification - 2 January 2027
+
+43 automated tests passed. Browser checks covered planner preferences/countdown/coverage shortfall, personalized original session launch, disease search, labelled self-assessment and progression. Hosted preview sign-in and live planner/progression loaded with no observed errors. The existing production account retained 1,226 questions, seven attempts and one bookmark. Six changed live files matched tested bytes. CMS validation and adapter failure paths have unit tests, but its SQL authorization and protected UI have not been verified in a database. Mobile and new independent-account testing remain pending.
+
 # Visual review layout verification - 2 January 2027
 
 34 automated tests passed. The new medical-matching regression excludes contrast reactions from stone profiles, including fallback taxonomy. Original bank audit preserved all 1,226 keys and explanations. The catalogue now contains seven source-checked profiles and five freely licensed images. Conservative matching associates 39 questions with a clinical profile and 29 with curated images. Named topic rules cover 266 questions. Another 944 use original-source answer topic labels, and 16 retain an explicitly unmapped chapter/task group.

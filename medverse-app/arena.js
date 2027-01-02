@@ -11,6 +11,10 @@ async function initialiseRevision(){
   if(revisionUser!==session.user.id){revisionUser=session.user.id;revisionStore=await window.MedRevision.createStore(revisionUser,localStorage,db,cfg.revisionSync===true).init()}
   await revisionStore.addMany(attempts.map(a=>{const q=questions.find(q=>q.id===a.question_id);if(!q||!Number.isInteger(a.selected_answer))return null;return {id:'answer:'+a.id,kind:'answer',question:String(q.id),concepts:window.MedRevision.identify(q,window.MedRevisionData,q.chapter_id).ids,category:window.MedRevision.classify(q,a.selected_answer,window.MedRevisionData),correct:a.selected_answer===q.answer_index,at:Date.parse(a.attempted_at)||Date.now()}}).filter(Boolean));
 }
+function showSmartStudy(selected){
+ content().innerHTML='<div id="smart-study-host"></div>';
+ clinicalDispose=window.MedStudyUI.mount(byId('smart-study-host'),selected,{user:session.user.id,questions,chapters,attempts,subjects,revision:revisionStore,start:startReinforcement});
+}
 function showRevision(){
   content().innerHTML='<div class="eyebrow">Your study space</div><h1>Personal revision</h1><div id="revision-host"></div>';
   if(revisionStore)window.MedRevisionUI.mountQueue(byId('revision-host'),{store:revisionStore,questions,attempts,start:startReinforcement});
@@ -60,7 +64,7 @@ function render() {
   root.innerHTML = `<div class="shell ${collapsed?'collapsed':''}">
     <aside class="side"><div class="sidebrand">${brand}<button id="collapse" aria-label="Toggle sidebar">☰</button></div>
     <div class="eyebrow">Workspace</div>
-    ${[['home','◫','MCQ Arena'],['setup','◎','New session'],['stats','↗','Performance'],['revision','↻','Personal revision'],...(cfg.preview===true?[['anatomy','◇','Anatomy explorer'],...previewNav]:[])].map(([v,icon,label])=>`<button title="${label}" data-view="${v}" class="${view===v||(v==='setup'&&view==='quiz')?'active':''}"><span aria-hidden="true">${icon}</span><span class="navlabel">${label}</span></button>`).join('')}
+    ${[['home','◫','MCQ Arena'],['setup','◎','New session'],['stats','↗','Performance'],['revision','↻','Personal revision'],['study','+','Smart Study Engine'],['encyclopedia','+','Disease index'],['learning','+','Learning progression'],...(cfg.preview===true?[['anatomy','◇','Anatomy explorer'],...previewNav]:[])].map(([v,icon,label])=>`<button title="${label}" data-view="${v}" class="${view===v||(v==='setup'&&view==='quiz')?'active':''}"><span aria-hidden="true">${icon}</span><span class="navlabel">${label}</span></button>`).join('')}
     <div class="eyebrow">Planned workspaces</div>
     ${locks.filter(x=>!(cfg.preview===true&&(x==='Anatomy explorer'||x==='AI tutor'||previewNav.some(n=>n[2]===x)))).map(x=>`<div class="locked"><span>${esc(x)}</span><small>Locked</small></div>`).join('')}</aside>
     <main class="main"><header class="top"><div><div class="eyebrow">MedVerse / Study space</div><strong>${esc(profile.full_name)} · ${yr(profile.academic_year)}</strong></div>
@@ -68,7 +72,7 @@ function render() {
   root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>navigate(b.dataset.view));
   bind('collapse',()=>{localStorage.setItem('mv-sidebar',collapsed?'expanded':'collapsed');render()});
   bind('theme',theme); bind('logout',logout);
-  if(view==='home') home(); else if(view==='setup') setup(); else if(view==='stats') stats(); else if(view==='revision')showRevision();
+  if(view==='home') home(); else if(view==='setup') setup(); else if(view==='stats') stats(); else if(view==='revision')showRevision(); else if(['study','encyclopedia','learning'].includes(view))showSmartStudy(view);
   else if(view==='quiz') showQuestion(); else if(view==='results') results(); else if(cfg.preview===true&&view==='anatomy')showAnatomy();
   else if(cfg.preview===true&&['disease','treatment'].includes(view))showClinical(view);
   else if(cfg.preview===true&&view==='hospital')showHospital();
@@ -78,6 +82,8 @@ function render() {
   else if(cfg.preview===true&&['rooms','progress','admin'].includes(view))showCommunity(view);
 }
 async function showCommunity(view){
+  if(view==='admin'&&cfg.cmsStaging===true){content().innerHTML='<h1>Content administration</h1><div id="cms-host"></div>';const host=byId('cms-host');try{const m=await import('./admin-content-workspace.mjs');if(host.isConnected)clinicalDispose=await m.mountContentAdmin(host,db,questions)}catch{host.textContent='Protected administration is unavailable and remains locked.'}return;}
+
   const title={rooms:'Study rooms',progress:'Study progression',admin:'Administration'}[view];
   content().innerHTML='<div class="eyebrow">Study workspace</div><h1>'+title+'</h1><div id="community-host"></div>';
   const host=byId('community-host');
@@ -242,7 +248,7 @@ function explanation(q,a) { return '<div id="advanced-explanation"></div>'; }
 function mountExplanation(q,a){
   if(revisionDispose)revisionDispose();
   const host=byId('advanced-explanation');if(!host||!revisionStore)return;
-  revisionDispose=window.MedRevisionUI.mount(host,{question:q,answer:a,mode:quiz.mode,submitted:quiz.submitted,store:revisionStore,questions,attempts,start:startReinforcement});
+  revisionDispose=window.MedRevisionUI.mount(host,{user:session.user.id,question:q,answer:a,mode:quiz.mode,submitted:quiz.submitted,store:revisionStore,questions,attempts,start:startReinforcement});
   // Existing verified, attributed database images can supplement the curated catalogue.
   db.from('question_images').select('*').eq('question_id',q.id).eq('verified',true).limit(3).then(({data,error})=>{
     if(error||!host.isConnected||!data?.length)return;

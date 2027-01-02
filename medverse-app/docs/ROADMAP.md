@@ -1,3 +1,4 @@
+<!-- 2027-01-02: Smart Study Engine, linked disease index, examination planning and personal progression deployed. 43 tests. CMS source is staging-only and locked. Continue MASTER-SCOPE.md Stage A authorization checks. -->
 <!-- Checkpoint 2027-01-02: screenshot-aligned tutor review deployed; 7 profiles / 5 images; 39 profile and 29 image question matches; 34 tests pass. Expand verified content and exact bindings next. -->
 # Development roadmap
 

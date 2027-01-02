@@ -37,6 +37,8 @@
     const isWrong=f.incorrect,p=f.profiles[0],selectedProfile=D.profiles.find(p=>p.aliases.some(alias=>R.normal(q.options[a])===R.normal(alias)));
     const compare=[...new Map([...f.profiles,...(selectedProfile?[selectedProfile]:[])].map(p=>[p.id,p])).values()];
     const state=c.store.state(),name=p?.name||'This question';
+    function trackLearning(kind){try{if(root.MedStudy&&c.user){const store=root.MedStudy.store(c.store.user,localStorage);store.add({id:crypto.randomUUID(),kind,reference:p?.id||String(q.id),at:Date.now()})}}catch{}}
+
     let active='quick',disposed=false,mechanismTimer=null;
     const event=(kind,value)=>({id:crypto.randomUUID(),kind,question:String(q.id),concepts:f.match.ids,category:f.category,at:Date.now(),value});
     async function action(kind,value){await c.store.add(event(kind,value));if(!disposed)render()}
@@ -59,7 +61,7 @@
         ${p?`<p class="topic-link">Related topic · ${esc(p.name)}${f.match.basis==='rule'?' · rule-based topic match':''}</p>`:''}${p?.imagingNote?`<aside class="imaging-context"><h4>Imaging context</h4><p>${esc(p.imagingNote)}</p><small>General source-checked teaching note. The original question rationale is shown above.</small>${sources(p)}</aside>`:''}${f.category==='confusion'&&compare.length>1?`<details open><summary>Distinguish these diseases</summary>${comparison(compare,'clues')}</details>`:''}`;
       if(active==='quick'&&host.querySelector('[data-quick-gallery]'))gallery(host.querySelector('[data-quick-gallery]'),p.images.map(id=>D.images.find(i=>i.id===id)).filter(Boolean));
       if(active==='quick')body.querySelector('.compare-category')?.addEventListener('change',e=>body.querySelectorAll('[data-compare-row]').forEach(r=>r.classList.toggle('concept-highlight',r.dataset.compareRow===e.target.value)));
-      if(active==='rapid')body.innerHTML=p?rapid(p):unavailable('Verified rapid review content is not yet available for this topic.');
+      if(active==='rapid'){body.innerHTML=p?rapid(p):unavailable('Verified rapid review content is not yet available for this topic.');if(p)trackLearning('rapid');}
       if(active==='detail'){
         const rationales=f.match.binding?.rationales||f.originalRationales;
         body.innerHTML=`<h4>Option-by-option review</h4>${q.options.map((o,i)=>`<details><summary>${esc(String.fromCharCode(65+i)+'. '+o)}</summary><p>${esc(rationales[i]||'A verified explanation for this option is unavailable.')}</p></details>`).join('')}
@@ -77,7 +79,7 @@
       host.querySelector('[data-mistake]').onchange=async e=>{await c.store.add({...event('label'),category:e.target.value});host.querySelector('[data-action-status]').textContent='Mistake category saved.'};
       host.querySelectorAll('[data-reinforce]').forEach(b=>b.onclick=async()=>{
         const actionId=b.dataset.reinforce;
-        if(actionId==='card')await action('flashcard',true);else if(actionId==='save')await action('bookmark',true);else if(actionId==='queue')await action('queue',true);
+        if(actionId==='card'){await action('flashcard',true);trackLearning('flashcard');}else if(actionId==='save')await action('bookmark',true);else if(actionId==='queue')await action('queue',true);
         else if(['disease','images','anatomy'].includes(actionId)){active=actionId==='disease'?'rapid':'visual';render();if(actionId==='anatomy')host.querySelector('[data-action-status]').textContent=p?`Relevant anatomy — ${p.anatomy}. The reviewed 3D module is not yet available.`:'Verified anatomy links are unavailable.'}
         else {
           const related=R.related(c.questions,f.match.ids,D,c.attempts,[q.id]);const fresh=related.filter(x=>!c.attempts.some(a=>a.question_id===x.id));
