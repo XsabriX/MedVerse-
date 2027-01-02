@@ -1,5 +1,13 @@
 # Test report
 
+## Visual revision update
+
+Thirty-three automated tests passed. New checks cover concept-level intervals from ten minutes through thirty days, reset after mistakes, early-review behavior, source option-rationale extraction, conservative topic matching, fresh original-question preference, per-user local storage, cloud-failure fallback, examination spoilers, image attribution and correction provenance.
+
+Original-bank browser checks used the privately extracted 1,226-question Surgery workbook on a loopback mock server. They verified original-source feedback, CT loading and zoom, flashcard/explanation saves, revision queues, a submitted-session revision sheet and hidden feedback during a timed exam. All three image URLs returned image/png successfully.
+
+The additive revision-event migration was installed in the existing Supabase project. A transaction-local audit using two confirmed identities passed own-row insert/read and cross-account denial, then rolled back test writes. On resume, preview and production deployment succeeded. The signed-in production account retained all 1,226 questions and seven attempts. Four concepts synced to the account and persisted after reload, with no browser errors observed. New independent-account sign-in and email delivery were not retested during this release.
+
 ## Verified locally
 
 - Twenty-four automated tests passed covering study selection, review intervals, session validation, scoring, import parsing, duplicate flags, build isolation, key validation, anatomy hashes and mesh ranges, preview data structure, treatment decisions, hospital decisions, diagnostic patterns, sandbox access, progression, local activity, confirmation resend and insert-only retries.

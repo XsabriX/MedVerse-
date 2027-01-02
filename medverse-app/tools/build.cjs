@@ -7,7 +7,7 @@ const files=require('./public-files.cjs');
 function publicConfig(){
   const url=process.env.SUPABASE_URL||'',key=process.env.SUPABASE_PUBLISHABLE_KEY||'';
   if(!args.includes('--connect'))return {enabled:false,url:'',publishableKey:''};
-  return validateConfig(url,key);
+  return {...validateConfig(url,key),revisionSync:args.includes('--revision-sync')};
 }
 try{
   const config=publicConfig(),allowed=new Set([...files,'config.js','_headers']);

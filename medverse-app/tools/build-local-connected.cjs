@@ -7,7 +7,7 @@ const raw=fs.readFileSync(path.join(root,'config.local.js'),'utf8').match(/(\{.*
 if(!raw)throw Error('Local public configuration is missing');
 const c=JSON.parse(raw[1]);
 require('./public-config.cjs').publicConfig(c.url,c.publishableKey);
-const r=cp.spawnSync(process.execPath,[path.join(__dirname,'build.cjs'),'--connect','--out',path.resolve(out)],{
+const r=cp.spawnSync(process.execPath,[path.join(__dirname,'build.cjs'),'--connect',...(process.argv.includes('--revision-sync')?['--revision-sync']:[]),'--out',path.resolve(out)],{
   stdio:'inherit',env:{...process.env,SUPABASE_URL:c.url,SUPABASE_PUBLISHABLE_KEY:c.publishableKey}
 });
 process.exitCode=r.status??1;

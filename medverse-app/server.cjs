@@ -24,10 +24,16 @@ if(args.has('--connect')){
 http.createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost'), name=url.pathname==='/'?'index.html':url.pathname.slice(1);
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);return res.end()}
+  if(name==='test/bank-fixture.js'&&args.has('--demo')&&process.env.MEDVERSE_TEST_BANK){
+    const qs=JSON.parse(fs.readFileSync(process.env.MEDVERSE_TEST_BANK,'utf8'));
+    res.writeHead(200,{'Content-Type':mime['.js'],'Cache-Control':'no-store'});
+    return res.end('window.MEDVERSE_TEST_QUESTIONS='+JSON.stringify(qs.map(q=>({...q,approved:true,chapter_id:'fixture-chapter'})))+';');
+  }
   if(name==='demo'&&args.has('--demo')){
     let html=fs.readFileSync(path.join(root,'index.html'),'utf8')
       .replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]+/, '/test/mock-supabase.js')
       .replace('src="config.js"','src="/test/demo-config.js"');
+    if(process.env.MEDVERSE_TEST_BANK)html=html.replace('<head>','<head><script src="/test/bank-fixture.js"></script>');
     res.writeHead(200,{'Content-Type':mime['.html'],'Cache-Control':'no-store'});return res.end(html);
   }
   if(name==='config.js'&&connection){

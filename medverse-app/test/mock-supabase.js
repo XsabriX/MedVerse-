@@ -4,13 +4,14 @@
   const initial={
     profiles:[{id:uid,full_name:'Test Student',academic_year:5}],
     chapters:[{id:chapterId,subject_id:3,name:'Test chapter'}],
-    questions:Array.from({length:4},(_,i)=>({id:'fixture-'+i,chapter_id:chapterId,approved:true,
+    questions:window.MEDVERSE_TEST_QUESTIONS||Array.from({length:4},(_,i)=>({id:'fixture-'+i,chapter_id:chapterId,approved:true,
       stem:'Interface test fixture '+(i+1),options:['Option A','Option B','Option C','Option D'],
       answer_index:i%4,explanation:'Fixture explanation '+(i+1)})),
     attempts:[],bookmarks:[],question_images:[]
   };
-  let data;try{data=JSON.parse(sessionStorage.getItem('mv-fixture-db'))||initial}catch{data=initial}
-  const persist=()=>sessionStorage.setItem('mv-fixture-db',JSON.stringify(data));
+  const fixtureKey=window.MEDVERSE_TEST_QUESTIONS?'mv-private-bank-fixture':'mv-fixture-db';
+  let data;try{data=JSON.parse(sessionStorage.getItem(fixtureKey))||initial}catch{data=initial}
+  const persist=()=>sessionStorage.setItem(fixtureKey,JSON.stringify(data));
   const session={user:{id:uid,user_metadata:{full_name:'Test Student',academic_year:5}}};
   class Query{
     constructor(table){this.table=table;this.filters=[];this.op='read';this.max=Infinity;this.start=0}

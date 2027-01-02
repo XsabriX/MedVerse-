@@ -1,5 +1,7 @@
 # Development roadmap
 
+The advanced visual explanation and concept revision system is implemented locally and has passed 33 automated tests plus original-bank browser checks. The additive revision-sync table is installed. Preview and production publication are complete, and live account revision synchronization persisted after reload. See `VISUAL-REVISION.md` and the development checkpoint for exact content coverage and the next action.
+
 | Phase | Status | Remaining work |
 | --- | --- | --- |
 | 1. Foundation and accounts | Core integrated | Complete real signup, confirmation and recovery checks in a connected browser session. |

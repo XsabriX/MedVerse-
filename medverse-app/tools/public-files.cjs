@@ -1,4 +1,5 @@
 'use strict';
 module.exports=[
-  'index.html','app.js','arena.js','arena-core.js','style.css','arena.css'
+  'index.html','app.js','arena.js','arena-core.js','style.css','arena.css',
+  'revision-data.js','revision-core.js','revision-ui.js','revision.css'
 ];

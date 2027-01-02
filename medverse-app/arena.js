@@ -5,6 +5,22 @@ const sessionKey = () => 'medverse-session-v1:' + session.user.id;
 const uuid = () => crypto.randomUUID();
 let busy = false, reviewIndex = 0;
 let anatomyDispose=null,anatomyRequest=0,clinicalDispose=null;
+let revisionStore=null,revisionUser=null,revisionDispose=null;
+async function initialiseRevision(){
+  if(!window.MedRevision)return;
+  if(revisionUser!==session.user.id){revisionUser=session.user.id;revisionStore=await window.MedRevision.createStore(revisionUser,localStorage,db,cfg.revisionSync===true).init()}
+  await revisionStore.addMany(attempts.map(a=>{const q=questions.find(q=>q.id===a.question_id);if(!q||!Number.isInteger(a.selected_answer))return null;return {id:'answer:'+a.id,kind:'answer',question:String(q.id),concepts:window.MedRevision.identify(q,window.MedRevisionData,q.chapter_id).ids,category:window.MedRevision.classify(q,a.selected_answer,window.MedRevisionData),correct:a.selected_answer===q.answer_index,at:Date.parse(a.attempted_at)||Date.now()}}).filter(Boolean));
+}
+function showRevision(){
+  content().innerHTML='<div class="eyebrow">Your study space</div><h1>Personal revision</h1><div id="revision-host"></div>';
+  if(revisionStore)window.MedRevisionUI.mountQueue(byId('revision-host'),{store:revisionStore,questions,attempts,start:startReinforcement});
+}
+function startReinforcement(qs,message){
+  if(busy||!qs.length)return;
+  if(quiz&&!quiz.submitted&&quiz.mode==='exam')return;
+  const now=Date.now();quiz={qs,index:0,answers:qs.map(()=>null),attemptIds:qs.map(uuid),sessionId:uuid(),subject:'all',seconds:qs.map(()=>0),flags:[],started:now,qStarted:now,deadline:null,mode:'tutor',submitted:false};
+  saveDraft();view='quiz';render();toast(message);
+}
 const previewNav=[['disease','◉','Disease laboratory'],['treatment','✚','Treatment arena'],['hospital','▥','Virtual hospital'],['labs','⌁','Diagnostics'],['stations','◷','OSPE / OSCE'],['viva','◷','Viva examiner'],['library','▤','Medical library'],['tutor','◇','Structured tutor'],['maps','◇','Mind maps'],['rooms','♧','Study rooms'],['progress','☆','Progression'],['admin','⚙','Administration']];
 const byId = id => document.getElementById(id);
 const bind = (id, fn) => { if (byId(id)) byId(id).onclick = fn; };
@@ -37,13 +53,14 @@ function readDraft() {
 function clearDraft() { if (session) try { sessionStorage.removeItem(sessionKey()); } catch {} }
 function render() {
   if (!session || !profile) return;
+  if(revisionDispose){revisionDispose();revisionDispose=null}
   anatomyRequest++;if(anatomyDispose){anatomyDispose();anatomyDispose=null}
   if(clinicalDispose){clinicalDispose();clinicalDispose=null}
   const collapsed = localStorage.getItem('mv-sidebar') === 'collapsed';
   root.innerHTML = `<div class="shell ${collapsed?'collapsed':''}">
     <aside class="side"><div class="sidebrand">${brand}<button id="collapse" aria-label="Toggle sidebar">☰</button></div>
     <div class="eyebrow">Workspace</div>
-    ${[['home','◫','MCQ Arena'],['setup','◎','New session'],['stats','↗','Performance'],...(cfg.preview===true?[['anatomy','◇','Anatomy explorer'],...previewNav]:[])].map(([v,icon,label])=>`<button title="${label}" data-view="${v}" class="${view===v||(v==='setup'&&view==='quiz')?'active':''}"><span aria-hidden="true">${icon}</span><span class="navlabel">${label}</span></button>`).join('')}
+    ${[['home','◫','MCQ Arena'],['setup','◎','New session'],['stats','↗','Performance'],['revision','↻','Personal revision'],...(cfg.preview===true?[['anatomy','◇','Anatomy explorer'],...previewNav]:[])].map(([v,icon,label])=>`<button title="${label}" data-view="${v}" class="${view===v||(v==='setup'&&view==='quiz')?'active':''}"><span aria-hidden="true">${icon}</span><span class="navlabel">${label}</span></button>`).join('')}
     <div class="eyebrow">Planned workspaces</div>
     ${locks.filter(x=>!(cfg.preview===true&&(x==='Anatomy explorer'||x==='AI tutor'||previewNav.some(n=>n[2]===x)))).map(x=>`<div class="locked"><span>${esc(x)}</span><small>Locked</small></div>`).join('')}</aside>
     <main class="main"><header class="top"><div><div class="eyebrow">MedVerse / Study space</div><strong>${esc(profile.full_name)} · ${yr(profile.academic_year)}</strong></div>
@@ -51,7 +68,7 @@ function render() {
   root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>navigate(b.dataset.view));
   bind('collapse',()=>{localStorage.setItem('mv-sidebar',collapsed?'expanded':'collapsed');render()});
   bind('theme',theme); bind('logout',logout);
-  if(view==='home') home(); else if(view==='setup') setup(); else if(view==='stats') stats();
+  if(view==='home') home(); else if(view==='setup') setup(); else if(view==='stats') stats(); else if(view==='revision')showRevision();
   else if(view==='quiz') showQuestion(); else if(view==='results') results(); else if(cfg.preview===true&&view==='anatomy')showAnatomy();
   else if(cfg.preview===true&&['disease','treatment'].includes(view))showClinical(view);
   else if(cfg.preview===true&&view==='hospital')showHospital();
@@ -180,7 +197,12 @@ async function startSession() {
     if(mode==='visual') visualIds=(await rows('question_images',q=>q.eq('verified',true))).map(x=>x.question_id);
     let qs=A.selectQuestions(questions,{subject:byId('subject').value,chapter:byId('chapter').value,mode:mode==='daily'?'all':mode,search:byId('search').value},
       {attempts,bookmarks,visualIds,weakChapterIds:weak,subjectOf:sid});
-    qs=mode==='daily'?A.seededShuffle(qs,dayKey()+'|'+byId('subject').value+'|'+byId('chapter').value):A.shuffle(qs);
+    if(mode==='due'&&revisionStore){
+      const ids=revisionStore.state().due.map(x=>x.id);
+      const filtered=A.selectQuestions(questions,{subject:byId('subject').value,chapter:byId('chapter').value,mode:'all',search:byId('search').value},{subjectOf:sid});
+      qs=window.MedRevision.related(filtered,ids,window.MedRevisionData,attempts);
+    }
+    qs=mode==='daily'?A.seededShuffle(qs,dayKey()+'|'+byId('subject').value+'|'+byId('chapter').value):mode==='due'?qs:A.shuffle(qs);
     const n=byId('length').value;if(n!=='All')qs=qs.slice(0,Number(n));
     if(!qs.length){msg('No approved questions match these filters.');return}
     const now=Date.now();
@@ -195,6 +217,7 @@ function accountTime() {
 }
 function showQuestion() {
   if(!quiz)return;
+  if(revisionDispose){revisionDispose();revisionDispose=null}
   const q=quiz.qs[quiz.index], a=quiz.answers[quiz.index], reveal=quiz.submitted||(quiz.mode==='tutor'&&a!==null);
   const saved=bookmarks.some(b=>b.question_id===q.id), flagged=quiz.flags.includes(quiz.index);
   content().innerHTML=`<div class="question"><div class="row"><span class="pill">${esc(chapter(q)?.name||'Unclassified')}</span>
@@ -212,26 +235,20 @@ function showQuestion() {
   bind('next',()=>quiz.index===quiz.qs.length-1?(quiz.submitted?(view='results',render()):finish()):goTo(quiz.index+1));
   content().querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>goTo(Number(b.dataset.index)));
   content().querySelectorAll('[data-option]').forEach(b=>b.onclick=()=>answer(Number(b.dataset.option)));
-  if(reveal)loadImages(q.id);
+  if(reveal)mountExplanation(q,a);
   tick();
 }
-function explanation(q,a) {
-  return `<div class="explain"><h3 class="${a===q.answer_index?'correct':'incorrect'}">${a===null?'Unanswered':a===q.answer_index?'Correct':'Incorrect'}</h3>
-    <h3>Source answer</h3><p>${esc(q.options[q.answer_index])}</p><h3>Original explanation</h3><p>${esc(q.explanation||'No explanation supplied.')}</p>
-    ${q.clinical_correction?`<h3>Clinical correction</h3><p>${esc(q.clinical_correction)}</p>`:''}
-    ${q.memory_hook?`<h3>Memory hook</h3><p>${esc(q.memory_hook)}</p>`:''}<div id="visuals"></div>
-    ${safeURL(q.source_url)?`<p><a href="${safeURL(q.source_url)}" target="_blank" rel="noopener noreferrer">Original source ↗</a></p>`:''}</div>`;
-}
-async function loadImages(id) {
-  try {
-    const {data,error}=await db.from('question_images').select('*').eq('question_id',id).eq('verified',true).limit(3);
-    if(error)throw error;
-    const el=byId('visuals');if(!el||quiz?.qs[quiz.index]?.id!==id||!data?.length)return;
-    el.innerHTML='<h3>Reference images</h3><div class="images">'+data.filter(x=>safeURL(x.image_url)).map(x=>`<figure class="card">
-      <img loading="lazy" src="${safeURL(x.image_url)}" alt="${esc(x.caption||'Medical reference image')}">
-      <figcaption>${esc(x.caption)}<p>${esc(x.identification_clue)}</p><small>${esc(x.attribution)} · ${esc(x.license||'License unspecified')}</small>
-      ${safeURL(x.source_url)?`<a href="${safeURL(x.source_url)}" target="_blank" rel="noopener noreferrer">Source ↗</a>`:''}</figcaption></figure>`).join('')+'</div>';
-  } catch(e){toast('Images unavailable: '+err(e))}
+function explanation(q,a) { return '<div id="advanced-explanation"></div>'; }
+function mountExplanation(q,a){
+  if(revisionDispose)revisionDispose();
+  const host=byId('advanced-explanation');if(!host||!revisionStore)return;
+  revisionDispose=window.MedRevisionUI.mount(host,{question:q,answer:a,mode:quiz.mode,submitted:quiz.submitted,store:revisionStore,questions,attempts,start:startReinforcement});
+  // Existing verified, attributed database images can supplement the curated catalogue.
+  db.from('question_images').select('*').eq('question_id',q.id).eq('verified',true).limit(3).then(({data,error})=>{
+    if(error||!host.isConnected||!data?.length)return;
+    const images=data.filter(i=>i.license&&i.attribution&&safeURL(i.source_url)&&safeURL(i.image_url)&&safeURL(i.license_url)).map(i=>({verified:true,url:i.image_url,source:i.source_url,author:i.attribution,license:i.license,licenseUrl:i.license_url,caption:i.caption,annotation:i.identification_clue,modality:i.modality,labels:[],changes:i.changes||'Source image'}));
+    if(images.length){const gallery=document.createElement('details');gallery.innerHTML='<summary>Verified question images</summary><div></div>';host.append(gallery);window.MedRevisionUI.gallery(gallery.querySelector('div'),images)}
+  }).catch(()=>{});
 }
 function goTo(i) {
   if(busy||!quiz||i<0||i>=quiz.qs.length)return;
@@ -250,6 +267,7 @@ async function persistAnswers(indices) {
     }catch{/* Local sandbox rewards must not interrupt saving an attempt. */}
   }
   for(const row of data||[]) {const at=attempts.findIndex(a=>a.id===row.id);if(at<0)attempts.push(row);else attempts[at]=row}
+  if(revisionStore)await initialiseRevision();
 }
 async function answer(i) {
   if(busy||!quiz||quiz.submitted)return;
@@ -299,6 +317,7 @@ function results() {
   content().innerHTML=`<div class="eyebrow">Session report</div><h1>Session completed</h1>
     <div class="grid stats">${stat('Score',m.accuracy+'%')}${stat('Correct',m.correct)}${stat('Answered',m.answered)}${stat('Total',m.total)}</div>
     <div class="actions"><button id="review">Review answers</button><button id="again" class="primary">New session</button><button id="dashboard">Dashboard</button></div>`;
+  const sheet=document.createElement('div');content().append(sheet);window.MedRevisionUI.mountSheet(sheet,{submitted:quiz.submitted,questions:quiz.qs,answers:quiz.answers});
   bind('review',()=>{quiz.index=0;view='quiz';render()});bind('again',()=>navigate('setup'));bind('dashboard',()=>navigate('home'));
 }
 function stats() {

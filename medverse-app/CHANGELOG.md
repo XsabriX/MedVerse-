@@ -2,6 +2,9 @@
 
 ## Current development release
 
+- Implemented advanced tutor feedback with original option rationales, source-checked rapid reviews, licensed image zoom, comparison tables, flashcards, explanation bookmarks and concept revision.
+- Added a per-user revision ledger, ten-minute through thirty-day scheduling, fresh-question preference and post-exam rapid revision sheets. The frontend release is deployed with live account revision synchronization verified.
+
 - Added responsive MCQ practice, self-study exams, review scheduling and performance views.
 - Added a rotatable, searchable anatomical reference viewer with pinned asset verification and attribution.
 - Added local question staging and an allowlisted static build.

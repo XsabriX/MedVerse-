@@ -1,5 +1,19 @@
 # MedVerse development checkpoint
 
+## Visual revision implementation checkpoint — 2 January 2027
+
+The advanced explanation and revision system is implemented locally in `revision-core.js`, `revision-data.js`, `revision-ui.js` and `revision.css`, with integration in `arena.js`, `app.js`, `index.html`, build tools and the loopback demo server.
+
+- 33 automated tests passed after the changes. Browser checks against the original 1,226-question Surgery bank verified incorrect-answer feedback, extraction of original option rationales, authentic CT image loading and zoom, flashcard/explanation saves, the revision queue, the post-submission revision sheet and hidden explanations/images during a timed exam.
+- The initial catalogue has six source-checked profiles and three licensed images. Conservative matching links 33 questions to profiles and 23 to curated images. Named topic rules cover 265 entries, source-answer topic labels cover 945, and 16 retain an explicitly unmapped chapter/task group. Full option-rationale extraction succeeded for 1,186 entries. All original keys and explanations are preserved.
+- Migration `004_revision_events.sql` was applied to the existing Supabase project. Its new table permits each authenticated user to read and insert only their own revision events. A transaction using two confirmed identities verified own-row access, denied cross-account reading and writing, then rolled back all test writes. No existing question or progress tables were changed.
+- The connected build at `private-backups/visual-revision-release` and ZIP `private-backups/visual-revision-release.zip` includes `revisionSync: true`. It contains ten application files plus public config and headers. Original question-bank files are excluded.
+- The prior approval usage limit was resolved on resume. Preview deployed successfully at https://medverse-visual-review.medverse-60o.pages.dev/ (https://85cf5244.medverse-60o.pages.dev/). Its connected sign-in screen loaded without browser errors.
+- The identical verified bundle is deployed to production at https://medverse-60o.pages.dev/ (https://69dc9482.medverse-60o.pages.dev/). The existing signed-in account retained all 1,226 questions and seven attempts. Its four revision concepts synced to the account and persisted after reload. No browser errors were observed. Source and checkpoint are preserved on the development branch.
+- Recoverable pre-change backup is `private-backups/before-visual-revision-20270101.zip`. Private normalized bank and rendered workbook text remain under `private-backups/` and must never be committed or deployed.
+
+Exact next action: expand question-specific verified concept mappings and reviewed profiles/images beyond the initial content set. Retest public signup, confirmation and recovery using controlled email addresses. Test a second independent real account against this frontend release when available. Keep unreviewed standalone clinical modules locked. Roll back the frontend to https://43c6aa94.medverse-60o.pages.dev/ if required. The additive revision table can remain without affecting the previous release. The preserved recovery bundle for this step is `private-backups/medverse-visual-revision-deployed.bundle`. See `docs/VISUAL-REVISION.md` for behavior, coverage and content limits.
+
 ## Completed
 
 - Preserved the existing local workspace and a pre-release snapshot of the previous public static site in the private backup directory. The backup includes private configuration and must stay outside Git.

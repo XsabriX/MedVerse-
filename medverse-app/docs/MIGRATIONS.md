@@ -1,5 +1,9 @@
 # Draft database migrations
 
+## Revision sync update
+
+`004_revision_events.sql` was applied during the visual revision implementation. It is independent of drafts 001–003 and adds only `public.medverse_revision_events` with per-account SELECT/INSERT policies. A rollback-only two-identity audit passed. The new browser release is deployed, and live account revision synchronization was verified. Its build enables `revisionSync: true` and uses append-only inserts with conflict-ignore semantics. Do not reapply migration 004 blindly because its policies already exist.
+
 The core release uses the existing tables and does not require a migration. The following drafts add separate private tables and guarded RPCs for future work.
 
 1. `001_study_rooms.sql` adds private room, membership, moderation and quiz data, plus the room RPC.
