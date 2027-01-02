@@ -1,3 +1,9 @@
+# Content staging release - 2 January 2027
+
+54 automated tests passed. New coverage includes admin versus ordinary student rendering, session changes during profile loading and exam submission, stale review privileges, explicit build options, role-specific proposal controls, untrusted input escaping, import filtering and export ownership. The SQL install checked anonymous denial, role-table privileges, confirmed administrator capabilities, unconfirmed reviewer denial and locked publishing. An invitation was recorded, but mailbox receipt is unverified. A separate query confirmed both role bindings and 1,226 approved questions.
+
+Preview 42f13e10 passed browser signup, resend and recovery navigation. All 16 assets matched the release on both the preview and live hostname. The live tab loaded the new version and returned to login after Supabase rejected the former refresh token. Administrator and reviewer sign-in tests remain outstanding. No real student answers, reviewer decisions or privileges outside staging were changed.
+
 # Master foundation verification - 2 January 2027
 
 44 automated tests passed. The CMS authorization rollback transaction passed in Supabase, and a follow-up query confirmed no test schema/RPC remained and 1,226 approved questions were unchanged. These are simulated JWT identity SQL checks, not real authenticated API tests. Account settings UI loaded on a fictional fixture. Download verification was blocked because browser approval was declined. A later local server action was rejected by auto-review for unrelated Visual Studio telemetry of unverified authorization. No workaround was attempted; further server tests remain paused. The account/cache candidate is local and not deployed.

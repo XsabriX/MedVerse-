@@ -1,4 +1,4 @@
--- DRAFT: install in a separate reviewed staging project before production.
+-- Installed after a rollback-only authorization audit. Staging only, no publishing.
 -- No existing student, question, attempt or bookmark rows are changed.
 -- Role assignments require the database owner. There is no self-enrolment RPC.
 begin;

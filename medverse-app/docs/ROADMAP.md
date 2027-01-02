@@ -17,6 +17,6 @@ The advanced visual explanation and concept revision system is implemented local
 | 9. Tutor and mind maps | Local preview | Source-linked lessons, recall tracking, notes, maps and flashcards. Review clinical content. |
 | 10. Medical library | Local preview | Browser-local PDF/text import, bookmarks, annotations and study-text export. PDF search/highlighting depends on the browser viewer. |
 | 11. Groups and gamification | Local sandbox | Draft SQL, sandbox UI and combined local activity summary. Test migrations and authorization in staging before enabling. |
-| 12. Administration and release | Local sandbox | Draft admin SQL, review UI and release-readiness checklist. Validate migrations, operational monitoring and recovery in staging. |
+| 12. Administration and release | Content staging deployed | Verify named browser sessions and the end-to-end review workflow. Keep live publication, student suspension and unlocking disabled. |
 
-The connected MCQ core is live. Anatomy and phases 3–12 remain locked in the public release. Free-tier availability depends on current provider quotas and usage. Check limits before enabling new services.
+The connected MCQ core is live. Clinical previews remain locked and content staging requires a verified server role. Free-tier availability depends on current provider quotas and usage. Check limits before enabling new services.

@@ -48,6 +48,18 @@ body {font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sa
 .correct {color:#318151}
 .incorrect {color:var(--bad)}
 .quiznav {margin:16px 0}
+#cms-host {display:grid;gap:16px;min-width:0;overflow-wrap:anywhere}
+#cms-host .card {min-width:0;margin:0}
+#cms-host summary {cursor:pointer;font-weight:650;padding:8px 0}
+#cms-host summary:hover {text-decoration:underline;text-underline-offset:4px}
+#cms-host textarea,#cms-host pre {white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px}
+#cms-host textarea {display:block;width:100%;font:inherit;resize:vertical}
+#cms-host [role=status]:empty {display:none}
+#cms-host [role=status] {padding:12px;background:var(--soft);border-radius:10px;margin:0}
+#cms-host .cms-entry {padding:10px 0;border-top:1px solid var(--line)}
+#cms-host .cms-entry p {white-space:pre-wrap}
+#cms-host input,#cms-host select {max-width:100%;min-width:0}
+#cms-host .cms-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .numbergrid {display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px;margin-top:12px}
 .numbergrid button {padding:8px 4px}
 .numbergrid .answered {background:var(--soft)}

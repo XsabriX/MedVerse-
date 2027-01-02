@@ -3,11 +3,17 @@ const fs=require('node:fs'),path=require('node:path');
 const {publicConfig:validateConfig}=require('./public-config.cjs');
 const root=path.resolve(__dirname,'..'),args=process.argv.slice(2);
 const outArg=args.indexOf('--out'),out=path.resolve(outArg>=0?args[outArg+1]:path.join(root,'dist'));
-const files=require('./public-files.cjs');
+const files=[...require('./public-files.cjs')];
+const protectedCMS=args.includes('--cms-staging');
+if(protectedCMS)files.push('admin-content-workspace.mjs','content-cms.mjs');
 function publicConfig(){
   const url=process.env.SUPABASE_URL||'',key=process.env.SUPABASE_PUBLISHABLE_KEY||'';
-  if(!args.includes('--connect'))return {enabled:false,url:'',publishableKey:''};
-  return {...validateConfig(url,key),revisionSync:args.includes('--revision-sync')};
+  if(!args.includes('--connect')){
+    if(protectedCMS)throw Error('The CMS requires a connected project');
+    return {enabled:false,url:'',publishableKey:''};
+  }
+  return {...validateConfig(url,key),revisionSync:args.includes('--revision-sync'),
+    cmsStaging:protectedCMS,accountSettings:args.includes('--account-settings')};
 }
 try{
   const config=publicConfig(),allowed=new Set([...files,'config.js','_headers']);

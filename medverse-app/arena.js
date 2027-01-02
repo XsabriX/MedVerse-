@@ -6,9 +6,22 @@ const uuid = () => crypto.randomUUID();
 let busy = false, reviewIndex = 0;
 let anatomyDispose=null,anatomyRequest=0,clinicalDispose=null;
 let revisionStore=null,revisionUser=null,revisionDispose=null;
+function resetArena(){
+  anatomyRequest++;busy=false;reviewIndex=0;
+  for(const dialog of document.querySelectorAll('dialog.revision-lightbox'))dialog.remove();
+  for(const dispose of [revisionDispose,clinicalDispose,anatomyDispose]){
+    try{dispose?.()}catch{/* Always clear account state. */}
+  }
+  revisionDispose=clinicalDispose=anatomyDispose=revisionUser=revisionStore=null;
+}
 async function initialiseRevision(){
   if(!window.MedRevision)return;
-  if(revisionUser!==session.user.id){revisionUser=session.user.id;revisionStore=await window.MedRevision.createStore(revisionUser,localStorage,db,cfg.revisionSync===true).init()}
+  const epoch=accountEpoch,uid=session.user.id;
+  if(revisionUser!==uid||!revisionStore){
+    const store=await window.MedRevision.createStore(uid,localStorage,db,cfg.revisionSync===true).init();
+    if(epoch!==accountEpoch)return;
+    revisionUser=uid;revisionStore=store;
+  }
   await revisionStore.addMany(attempts.map(a=>{const q=questions.find(q=>q.id===a.question_id);if(!q||!Number.isInteger(a.selected_answer))return null;return {id:'answer:'+a.id,kind:'answer',question:String(q.id),concepts:window.MedRevision.identify(q,window.MedRevisionData,q.chapter_id).ids,category:window.MedRevision.classify(q,a.selected_answer,window.MedRevisionData),correct:a.selected_answer===q.answer_index,at:Date.parse(a.attempted_at)||Date.now()}}).filter(Boolean));
 }
 function showSmartStudy(selected){
@@ -56,7 +69,7 @@ function readDraft() {
 }
 function clearDraft() { if (session) try { sessionStorage.removeItem(sessionKey()); } catch {} }
 function render() {
-  if (!session || !profile) return;
+  if (!session || !profile || profile.id!==session.user.id) return;
   if(revisionDispose){revisionDispose();revisionDispose=null}
   anatomyRequest++;if(anatomyDispose){anatomyDispose();anatomyDispose=null}
   if(clinicalDispose){clinicalDispose();clinicalDispose=null}
@@ -64,9 +77,9 @@ function render() {
   root.innerHTML = `<div class="shell ${collapsed?'collapsed':''}">
     <aside class="side"><div class="sidebrand">${brand}<button id="collapse" aria-label="Toggle sidebar">☰</button></div>
     <div class="eyebrow">Workspace</div>
-    ${[['home','◫','MCQ Arena'],['setup','◎','New session'],['stats','↗','Performance'],['revision','↻','Personal revision'],['study','+','Smart Study Engine'],['encyclopedia','+','Disease index'],['learning','+','Learning progression'],['account','+','Account settings'],...(cfg.preview===true?[['anatomy','◇','Anatomy explorer'],...previewNav]:[])].map(([v,icon,label])=>`<button title="${label}" data-view="${v}" class="${view===v||(v==='setup'&&view==='quiz')?'active':''}"><span aria-hidden="true">${icon}</span><span class="navlabel">${label}</span></button>`).join('')}
+    ${[['home','◫','MCQ Arena'],['setup','◎','New session'],['stats','↗','Performance'],['revision','↻','Personal revision'],['study','+','Smart Study Engine'],['encyclopedia','+','Disease index'],['learning','+','Learning progression'],...(cfg.accountSettings===false?[]:[['account','+','Account settings']]),...(cmsRole&&cfg.preview!==true?[['admin','+','Administration']]:[]),...(cfg.preview===true?[['anatomy','◇','Anatomy explorer'],...previewNav]:[])].map(([v,icon,label])=>`<button title="${label}" data-view="${v}" class="${view===v||(v==='setup'&&view==='quiz')?'active':''}"><span aria-hidden="true">${icon}</span><span class="navlabel">${label}</span></button>`).join('')}
     <div class="eyebrow">Planned workspaces</div>
-    ${locks.filter(x=>!(cfg.preview===true&&(x==='Anatomy explorer'||x==='AI tutor'||previewNav.some(n=>n[2]===x)))).map(x=>`<div class="locked"><span>${esc(x)}</span><small>Locked</small></div>`).join('')}</aside>
+    ${locks.filter(x=>!(x==='Administration'&&cmsRole)&&!(cfg.preview===true&&(x==='Anatomy explorer'||x==='AI tutor'||previewNav.some(n=>n[2]===x)))).map(x=>`<div class="locked"><span>${esc(x)}</span><small>Locked</small></div>`).join('')}</aside>
     <main class="main"><header class="top"><div><div class="eyebrow">MedVerse / Study space</div><strong>${esc(profile.full_name)} · ${yr(profile.academic_year)}</strong></div>
     <div class="actions"><button id="theme">◐ Theme</button><button id="logout">Log out</button></div></header><section id="content"></section></main></div>`;
   root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>navigate(b.dataset.view));
@@ -79,10 +92,11 @@ function render() {
   else if(cfg.preview===true&&view==='labs')showLabs();
   else if(cfg.preview===true&&['stations','viva'].includes(view))showStations(view);
   else if(cfg.preview===true&&['library','tutor','maps'].includes(view))showLibrary(view);
+  else if(view==='admin'&&cmsRole&&cfg.cmsStaging===true)showCommunity(view);
   else if(cfg.preview===true&&['rooms','progress','admin'].includes(view))showCommunity(view);
 }
 async function showCommunity(view){
-  if(view==='admin'&&cfg.cmsStaging===true){content().innerHTML='<h1>Content administration</h1><div id="cms-host"></div>';const host=byId('cms-host');try{const m=await import('./admin-content-workspace.mjs');if(host.isConnected)clinicalDispose=await m.mountContentAdmin(host,db,questions)}catch{host.textContent='Protected administration is unavailable and remains locked.'}return;}
+  if(view==='admin'&&cfg.cmsStaging===true){content().innerHTML='<h1>Content administration</h1><div id="cms-host"></div>';const host=byId('cms-host');try{const m=await import('./admin-content-workspace.mjs');if(host.isConnected){const dispose=await m.mountContentAdmin(host,db,questions,session.user.id);if(host.isConnected)clinicalDispose=dispose;else dispose()}}catch{host.textContent='Protected administration is unavailable and remains locked.'}return;}
 
   const title={rooms:'Study rooms',progress:'Study progression',admin:'Administration'}[view];
   content().innerHTML='<div class="eyebrow">Study workspace</div><h1>'+title+'</h1><div id="community-host"></div>';
@@ -193,6 +207,7 @@ function updateChapters() {
   byId('chapter').innerHTML='<option value="all">All chapters</option>'+chapters.filter(c=>s==='all'||String(c.subject_id)===s).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
 }
 async function startSession() {
+  const epoch=accountEpoch;
   if(busy)return;
   if(readDraft() && !readDraft().submitted && !confirm('Replace your unfinished session? Saved attempts remain.')) return;
   busy=true;byId('begin').disabled=true;
@@ -201,6 +216,7 @@ async function startSession() {
     const weak=chapters.filter(c=>{const m=statsFor(questions.filter(q=>q.chapter_id===c.id));return m.accuracy!==null&&m.accuracy<70}).map(c=>c.id);
     let visualIds=[];
     if(mode==='visual') visualIds=(await rows('question_images',q=>q.eq('verified',true))).map(x=>x.question_id);
+    if(epoch!==accountEpoch)return;
     let qs=A.selectQuestions(questions,{subject:byId('subject').value,chapter:byId('chapter').value,mode:mode==='daily'?'all':mode,search:byId('search').value},
       {attempts,bookmarks,visualIds,weakChapterIds:weak,subjectOf:sid});
     if(mode==='due'&&revisionStore){
@@ -215,7 +231,7 @@ async function startSession() {
     quiz={qs,index:0,answers:qs.map(()=>null),attemptIds:qs.map(uuid),sessionId:uuid(),subject:byId('subject').value,seconds:qs.map(()=>0),flags:[],started:now,qStarted:now,
       deadline:byId('timed').checked?now+qs.length*90000:null,mode:byId('format').value,submitted:false};
     saveDraft();view='quiz';busy=false;render();
-  } catch(e){msg(err(e))} finally{busy=false;if(byId('begin'))byId('begin').disabled=false}
+  } catch(e){if(epoch===accountEpoch)msg(err(e))} finally{if(epoch===accountEpoch){busy=false;if(byId('begin'))byId('begin').disabled=false}}
 }
 function accountTime() {
   if(!quiz||quiz.submitted)return;
@@ -261,10 +277,11 @@ function goTo(i) {
   accountTime();quiz.index=i;quiz.qStarted=Date.now();saveDraft();showQuestion();
 }
 async function persistAnswers(indices) {
-  const uid=session.user.id, records=indices.map(i=>({id:quiz.attemptIds[i],user_id:uid,question_id:quiz.qs[i].id,
+  const epoch=accountEpoch,uid=session.user.id, records=indices.map(i=>({id:quiz.attemptIds[i],user_id:uid,question_id:quiz.qs[i].id,
     selected_answer:quiz.answers[i],time_seconds:quiz.seconds[i]}));
   if(!records.length)return;
   const data=await A.insertOnce(db,'attempts',records,['user_id','question_id','selected_answer']);
+  if(epoch!==accountEpoch)return;
   if(cfg.preview===true){
     try{
       const {localService}=await import('./study-service.mjs');
@@ -272,10 +289,12 @@ async function persistAnswers(indices) {
       for(const r of records)await reward('progress:record',{question:r.question_id,answer:r.selected_answer});
     }catch{/* Local sandbox rewards must not interrupt saving an attempt. */}
   }
+  if(epoch!==accountEpoch)return;
   for(const row of data||[]) {const at=attempts.findIndex(a=>a.id===row.id);if(at<0)attempts.push(row);else attempts[at]=row}
   if(revisionStore)await initialiseRevision();
 }
 async function answer(i) {
+  const epoch=accountEpoch;
   if(busy||!quiz||quiz.submitted)return;
   if(A.remainingSeconds(quiz.deadline)===0){await finish();return}
   const q=quiz.qs[quiz.index], ix=quiz.index;
@@ -283,21 +302,24 @@ async function answer(i) {
   accountTime();quiz.answers[ix]=i;busy=true;
   try {
     if(quiz.mode==='tutor')await persistAnswers([ix]);
-    saveDraft();
-  } catch(e){quiz.answers[ix]=null;toast('Answer could not be saved: '+err(e))}
-  finally{busy=false;showQuestion()}
+    if(epoch===accountEpoch)saveDraft();
+  } catch(e){if(epoch!==accountEpoch)return;quiz.answers[ix]=null;toast('Answer could not be saved: '+err(e))}
+  finally{if(epoch===accountEpoch){busy=false;showQuestion()}}
 }
 async function toggleMark(id) {
+  const epoch=accountEpoch;
   if(busy)return;busy=true;
   try {
     const saved=bookmarks.some(b=>b.question_id===id);
     const r=saved?await db.from('bookmarks').delete().eq('user_id',session.user.id).eq('question_id',id):
       await db.from('bookmarks').insert({user_id:session.user.id,question_id:id}).select().single();
+    if(epoch!==accountEpoch)return;
     if(r.error)throw r.error;
     if(saved)bookmarks=bookmarks.filter(b=>b.question_id!==id);else bookmarks.push(r.data);
-  }catch(e){toast(err(e))}finally{busy=false;if(view==='quiz')showQuestion()}
+  }catch(e){if(epoch===accountEpoch)toast(err(e))}finally{if(epoch===accountEpoch){busy=false;if(view==='quiz')showQuestion()}}
 }
 async function finish() {
+  const epoch=accountEpoch;
   if(busy||!quiz||quiz.submitted)return;
   const unanswered=quiz.answers.filter(a=>a===null).length;
   const expired=A.remainingSeconds(quiz.deadline)===0;
@@ -305,6 +327,7 @@ async function finish() {
   accountTime();busy=true;
   try {
     if(quiz.mode==='exam')await persistAnswers(quiz.answers.flatMap((a,i)=>a===null?[]:[i]));
+    if(epoch!==accountEpoch)return;
     const score=A.summarize(quiz.answers,quiz.qs);
     quiz.sessionId=quiz.sessionId||uuid();
     const summary={id:quiz.sessionId,user_id:session.user.id,subject_id:quiz.subject&&quiz.subject!=='all'?Number(quiz.subject):null,
@@ -312,11 +335,12 @@ async function finish() {
       time_seconds:Math.max(0,Math.round((Math.min(Date.now(),quiz.deadline||Infinity)-quiz.started)/1000)),
       completed_at:new Date().toISOString()};
     const [saved]=await A.insertOnce(db,'exam_sessions',[summary],['user_id','subject_id','total_questions','correct_answers']);
+    if(epoch!==accountEpoch)return;
     const existing=examSessions.findIndex(x=>x.id===summary.id);
     if(existing<0)examSessions.push(saved);else examSessions[existing]=saved;
     quiz.submitted=true;clearDraft();view='results';reviewIndex=0;render();
-  }catch(e){quiz.submitFailed=true;toast('Submission could not be saved. Retry: '+err(e));saveDraft()}
-  finally{busy=false;if(quiz?.submitFailed&&view==='quiz')showQuestion()}
+  }catch(e){if(epoch!==accountEpoch)return;quiz.submitFailed=true;toast('Submission could not be saved. Retry: '+err(e));saveDraft()}
+  finally{if(epoch===accountEpoch){busy=false;if(quiz?.submitFailed&&view==='quiz')showQuestion()}}
 }
 function results() {
   const m=A.summarize(quiz.answers,quiz.qs);
