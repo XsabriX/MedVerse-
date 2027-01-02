@@ -1,3 +1,4 @@
+<!-- Checkpoint 2027-01-02: screenshot-aligned tutor review deployed; 7 profiles / 5 images; 39 profile and 29 image question matches; 34 tests pass. Expand verified content and exact bindings next. -->
 # Development roadmap
 
 The advanced visual explanation and concept revision system is implemented locally and has passed 33 automated tests plus original-bank browser checks. The additive revision-sync table is installed. Preview and production publication are complete, and live account revision synchronization persisted after reload. See `VISUAL-REVISION.md` and the development checkpoint for exact content coverage and the next action.

@@ -44,3 +44,12 @@ test('unverified question bindings cannot override source keys or create clinica
   const q={id:'q',stem:'Unmapped',options:['Yes','No'],answer_index:1,clinical_correction:'Unverified correction'};
   const f=R.feedback(q,0,{...D,bindings:{q:{status:'pending',concepts:['appendicitis'],correction:{text:'No'}}}},'c');assert.equal(f.correction,null);assert.equal(q.answer_index,1);
 });
+
+test('renal enrichment keeps stone history stable and excludes contrast reactions',()=>{
+  const q={id:'renal',stem:'Treatment of a renal stone greater than 2 cm?',options:['PCNL','Observation'],answer_index:0};
+  const before=JSON.stringify(q);assert.ok(R.identify(q,D,'c').ids.includes('renal-stone'));assert.equal(JSON.stringify(q),before);
+  const reaction={...q,stem:'A renal stone patient develops anaphylaxis immediately after injection of contrast.'};
+  assert.ok(!R.identify(reaction,D,'c').profiles?.some(p=>p.id==='renal-stone'));
+  assert.ok(!R.feedback(reaction,1,D,'c').profiles.some(p=>p.id==='renal-stone'));
+  const p=D.profiles.find(p=>p.id==='renal-stone');assert.equal(p.images.length,2);assert.ok(p.rapidRows.length<=10);assert.match(p.initial,/pregnan/i);
+});

@@ -1,5 +1,19 @@
 # MedVerse development checkpoint
 
+## Screenshot-aligned explanation release - 2 January 2027
+
+The requested paired-image layout is deployed at https://medverse-60o.pages.dev/ (production https://3c7156ab.medverse-60o.pages.dev/). Preview https://medverse-review-layout.medverse-60o.pages.dev/ (https://1c00e61e.medverse-60o.pages.dev/) loaded without browser errors. Live bytes of all four changed application assets were independently fetched and matched against the tested release.
+
+- Incorrect tutor feedback puts up to three licensed images above the original selected-option rationale under "Why you got it wrong". The 60-second review opens by default on a matched profile and uses a Feature / High-yield fact table. Detailed mechanism and additional key points remain expandable. Dark mode was visually checked.
+- Added a NICE NG118 / EAU source-checked urolithiasis profile plus authentic attributed CT and ultrasound references. Retained the existing renal-stone concept ID to preserve review history. Contrast-reaction stems are excluded from stone enrichment, including the taxonomy fallback.
+- The catalogue now contains seven source-checked profiles and five freely licensed images. Conservative matching associates 39 questions with a clinical profile and 29 with curated images. Named topic rules cover 266 questions. Another 944 use original-source answer topic labels, and 16 retain an explicitly unmapped chapter/task group. Every original key and explanation remains unchanged. Full option-specific extraction remains available for 1,186 entries. Question-specific independent clinical bindings remain pending.
+- All 34 automated tests passed. An isolated browser using the private original bank verified paired images loading, the selected-option source rationale, the expanded review table, zoom at 125%, and collapse/expand. Fullscreen was requested but the embedded browser did not enter native fullscreen. The mobile viewport override was ineffective, so a true mobile browser run is still pending.
+- The live existing account retained 1,226 questions, 12 chapters, seven attempts and one bookmark. No production answers were submitted. No database changes were required. No purchases or paid AI calls were added.
+- Modified files: revision-ui.js, revision.css, revision-data.js, revision-core.js, test/revision.test.cjs and development documentation. Source bank and configuration stay outside Git. Tested upload: private-backups/review-layout-release.zip. Pre-change recovery: private-backups/before-review-layout-20270102.bundle.
+
+Pending: extend verified content beyond this small catalogue, adjudicate exact question bindings, verify native mobile/fullscreen, confirmation email delivery and a second independent account on this release. Exact next action: select the next high-frequency Surgery concept, check primary guidance and image licenses, then add a reviewed reusable profile and conservative matching without changing the bank. Rollback frontend: https://69dc9482.medverse-60o.pages.dev/ . Keep standalone clinical modules locked.
+
+
 ## Visual revision implementation checkpoint — 2 January 2027
 
 The advanced explanation and revision system is implemented locally in `revision-core.js`, `revision-data.js`, `revision-ui.js` and `revision.css`, with integration in `arena.js`, `app.js`, `index.html`, build tools and the loopback demo server.

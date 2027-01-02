@@ -10,12 +10,12 @@
     const binding=data.bindings?.[q.id];
     if(binding?.status==='verified'&&binding.fingerprint===fingerprint(q))return {ids:binding.concepts.filter(id=>data.profiles.some(p=>p.id===id)),basis:'verified',binding};
     const answer=q.options?.[q.answer_index]||'';
-    const applicable=p=>!(['pyloric-stenosis','intussusception'].includes(p.id)&&/\badult\b|\b(?:[2-9]\d|1[89])\s*(?:year|yr)/i.test(q.stem))&&(p.id!=='pyloric-stenosis'||/infant|baby|neonat|weeks?\b|months?\b/i.test(q.stem));
+    const applicable=p=>!(['pyloric-stenosis','intussusception'].includes(p.id)&&/\badult\b|\b(?:[2-9]\d|1[89])\s*(?:year|yr)/i.test(q.stem))&&(p.id!=='pyloric-stenosis'||/infant|baby|neonat|weeks?\b|months?\b/i.test(q.stem))&&(p.id!=='renal-stone'||!/immediately after|anaphyla|after injection of.*contrast/i.test(q.stem));
     const named=data.profiles.filter(p=>applicable(p)&&p.aliases.some(a=>includes(q.stem,a)));
     const answerNamed=data.profiles.filter(p=>applicable(p)&&p.aliases.some(a=>normal(answer)===normal(a)));
     const chosen=task(q)==='diagnosis'&&answerNamed.length===1?answerNamed:named.length===1?named:[];
     if(chosen.length)return {ids:chosen.map(p=>p.id),basis:'rule',binding:null};
-    const topics=(data.topics||[]).filter(p=>p.aliases.some(a=>includes(q.stem,a)||normal(answer)===normal(a)));
+    const topics=(data.topics||[]).filter(p=>applicable(p)&&p.aliases.some(a=>includes(q.stem,a)||normal(answer)===normal(a)));
     if(topics.length)return {ids:topics.slice(0,3).map(p=>p.id),basis:'rule',binding:null};
     const label=normal(answer);
     // A source-answer topic is a transparent fallback, not an inferred diagnosis.

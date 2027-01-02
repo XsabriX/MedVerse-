@@ -6,7 +6,7 @@ The MCQ Arena uses the original answer key and source explanation without modify
 
 An audit of the user-provided Surgery workbook retained 1,226 unique questions and their answer keys. Every entry has a source explanation and an extractable correct-answer rationale. Exact source rationale extraction covers every option in 1,186 entries. Missing option notes are shown as unavailable.
 
-The initial catalogue contains six source-checked profiles and three freely licensed images. Conservative matching associates 33 questions with a clinical profile and 23 with a curated image. Named topic rules cover 265 questions. Another 945 use the original source answer as a transparent topic label, while 16 use an explicitly unmapped chapter/task group. Topic assignment is rule-based and does not establish independent clinical adjudication.
+The catalogue now contains seven source-checked profiles and five freely licensed images. Conservative matching associates 39 questions with a clinical profile and 29 with curated images. Named topic rules cover 266 questions. Another 944 use original-source answer topic labels, and 16 retain an explicitly unmapped chapter/task group. Topic assignment is rule-based and does not establish independent clinical adjudication.
 
 The catalogue is reusable across all seven subjects. Additional reviewed content can be added without changing the original bank or copying explanations into each question row. MRI, ECG, histology and other image modalities are supported by the viewer when verified assets are provided. They are not fabricated when absent.
 
@@ -40,3 +40,7 @@ Each profile links its source. The image catalogue links each Commons file page,
 ## Verification commands
 
 Run `node --test test/*.test.cjs` from the app directory. Run `node tools/audit-revision.cjs <private-normalized-bank.json>` for aggregate coverage. Original banks remain outside Git and the public build. An optional `MEDVERSE_TEST_BANK` environment variable enables a private original-bank fixture on the loopback demo server only.
+
+## Screenshot-aligned release, 2 January 2027
+
+The quick view places paired clinical images above the selected-option source rationale. The matched review expands into a Feature / High-yield fact table. Urolithiasis uses NICE NG118 and the EAU Urolithiasis guideline, checked 2 January 2027. CT source: Commons StoneCT.PNG, James Heilman MD, CC BY-SA 3.0. Ultrasound source: Commons Ultrasonography_of_renal_stone_located_at_the_pyeloureteric_junction.jpg, Hansen / Nielsen / Ewertsen, CC BY 4.0. Original image measurements are retained. No new diagnostic arrows were invented. Native fullscreen and mobile verification remain pending in a browser supporting those controls.

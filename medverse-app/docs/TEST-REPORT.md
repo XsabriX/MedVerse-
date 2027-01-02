@@ -1,3 +1,9 @@
+# Visual review layout verification - 2 January 2027
+
+34 automated tests passed. The new medical-matching regression excludes contrast reactions from stone profiles, including fallback taxonomy. Original bank audit preserved all 1,226 keys and explanations. The catalogue now contains seven source-checked profiles and five freely licensed images. Conservative matching associates 39 questions with a clinical profile and 29 with curated images. Named topic rules cover 266 questions. Another 944 use original-source answer topic labels, and 16 retain an explicitly unmapped chapter/task group.
+
+Browser checks: both renal images loaded, exact source option rationale displayed, default table open, collapse/expand and zoom passed. Dark mode checked. Native fullscreen request did not enter fullscreen in the embedded browser. Mobile viewport override did not change its effective dimensions, so mobile verification remains pending. Preview sign-in loaded with no errors. Production retained existing question counts and account progress. All four changed live assets matched the tested files byte for byte.
+
 # Test report
 
 ## Visual revision update
