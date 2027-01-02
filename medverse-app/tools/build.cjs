@@ -25,8 +25,12 @@ try{
   checkDir(out);
   for(const f of files){const dest=path.join(out,f);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,f),dest)}
   fs.writeFileSync(path.join(out,'config.js'),'window.MEDVERSE_CONFIG = '+JSON.stringify(config)+';\n');
+  const crypto=require('node:crypto');
+  const html=fs.readFileSync(path.join(out,'index.html'),'utf8').replace(/\b(src|href)="([^":?]+\.(?:js|css))"/g,(match,attr,name)=>allowed.has(name)?attr+'="'+name+'?v='+crypto.createHash('sha256').update(fs.readFileSync(path.join(out,name))).digest('hex').slice(0,12)+'"':match);
+  fs.writeFileSync(path.join(out,'index.html'),html);
   const connect=config.enabled?config.url+' '+config.url.replace('https:','wss:'):'';
   fs.writeFileSync(path.join(out,'_headers'),`/*
+  Cache-Control: no-cache
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY

@@ -1,3 +1,7 @@
+# Master foundation verification - 2 January 2027
+
+44 automated tests passed. The CMS authorization rollback transaction passed in Supabase, and a follow-up query confirmed no test schema/RPC remained and 1,226 approved questions were unchanged. These are simulated JWT identity SQL checks, not real authenticated API tests. Account settings UI loaded on a fictional fixture. Download verification was blocked because browser approval was declined. A later local server action was rejected by auto-review for unrelated Visual Studio telemetry of unverified authorization. No workaround was attempted; further server tests remain paused. The account/cache candidate is local and not deployed.
+
 # Smart study verification - 2 January 2027
 
 43 automated tests passed. Browser checks covered planner preferences/countdown/coverage shortfall, personalized original session launch, disease search, labelled self-assessment and progression. Hosted preview sign-in and live planner/progression loaded with no observed errors. The existing production account retained 1,226 questions, seven attempts and one bookmark. Six changed live files matched tested bytes. CMS validation and adapter failure paths have unit tests, but its SQL authorization and protected UI have not been verified in a database. Mobile and new independent-account testing remain pending.

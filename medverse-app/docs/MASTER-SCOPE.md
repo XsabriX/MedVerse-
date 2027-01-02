@@ -13,3 +13,7 @@ The complete zero-cost platform brief was supplied as Pasted text(1).txt (Librar
 | G Release | Allowlisted connected deployments and recovery bundles | Real mobile testing, full security checks, PWA/offline privacy, verified current infrastructure usage |
 
 Do not purchase, expose secrets/banks/student data, infer exam frequencies, silently replace source keys, or unlock unreviewed clinical modules. Resource-intensive additions require a current free-tier usage check first. No new paid or resource-intensive dependency was added during the smart-study release. Existing limitations include loading the full available bank through paginated requests at account entry; a future lazy-query architecture must preserve current practice modes.
+
+## Foundation progress
+
+CMS SQL authorization checks passed in a rollback-only transaction. Production provisioning remains pending named role owners and authenticated API tests. Personal export and cache versioning are implemented locally with 44 passing tests, but end-to-end download approval and a local server telemetry review block prevent further verification. Production stays on the verified smart-study release.

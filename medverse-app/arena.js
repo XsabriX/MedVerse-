@@ -13,7 +13,7 @@ async function initialiseRevision(){
 }
 function showSmartStudy(selected){
  content().innerHTML='<div id="smart-study-host"></div>';
- clinicalDispose=window.MedStudyUI.mount(byId('smart-study-host'),selected,{user:session.user.id,questions,chapters,attempts,subjects,revision:revisionStore,start:startReinforcement});
+ clinicalDispose=window.MedStudyUI.mount(byId('smart-study-host'),selected,{user:session.user.id,profile,bookmarks,examSessions,questions,chapters,attempts,subjects,revision:revisionStore,start:startReinforcement});
 }
 function showRevision(){
   content().innerHTML='<div class="eyebrow">Your study space</div><h1>Personal revision</h1><div id="revision-host"></div>';
@@ -64,7 +64,7 @@ function render() {
   root.innerHTML = `<div class="shell ${collapsed?'collapsed':''}">
     <aside class="side"><div class="sidebrand">${brand}<button id="collapse" aria-label="Toggle sidebar">☰</button></div>
     <div class="eyebrow">Workspace</div>
-    ${[['home','◫','MCQ Arena'],['setup','◎','New session'],['stats','↗','Performance'],['revision','↻','Personal revision'],['study','+','Smart Study Engine'],['encyclopedia','+','Disease index'],['learning','+','Learning progression'],...(cfg.preview===true?[['anatomy','◇','Anatomy explorer'],...previewNav]:[])].map(([v,icon,label])=>`<button title="${label}" data-view="${v}" class="${view===v||(v==='setup'&&view==='quiz')?'active':''}"><span aria-hidden="true">${icon}</span><span class="navlabel">${label}</span></button>`).join('')}
+    ${[['home','◫','MCQ Arena'],['setup','◎','New session'],['stats','↗','Performance'],['revision','↻','Personal revision'],['study','+','Smart Study Engine'],['encyclopedia','+','Disease index'],['learning','+','Learning progression'],['account','+','Account settings'],...(cfg.preview===true?[['anatomy','◇','Anatomy explorer'],...previewNav]:[])].map(([v,icon,label])=>`<button title="${label}" data-view="${v}" class="${view===v||(v==='setup'&&view==='quiz')?'active':''}"><span aria-hidden="true">${icon}</span><span class="navlabel">${label}</span></button>`).join('')}
     <div class="eyebrow">Planned workspaces</div>
     ${locks.filter(x=>!(cfg.preview===true&&(x==='Anatomy explorer'||x==='AI tutor'||previewNav.some(n=>n[2]===x)))).map(x=>`<div class="locked"><span>${esc(x)}</span><small>Locked</small></div>`).join('')}</aside>
     <main class="main"><header class="top"><div><div class="eyebrow">MedVerse / Study space</div><strong>${esc(profile.full_name)} · ${yr(profile.academic_year)}</strong></div>
@@ -72,7 +72,7 @@ function render() {
   root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>navigate(b.dataset.view));
   bind('collapse',()=>{localStorage.setItem('mv-sidebar',collapsed?'expanded':'collapsed');render()});
   bind('theme',theme); bind('logout',logout);
-  if(view==='home') home(); else if(view==='setup') setup(); else if(view==='stats') stats(); else if(view==='revision')showRevision(); else if(['study','encyclopedia','learning'].includes(view))showSmartStudy(view);
+  if(view==='home') home(); else if(view==='setup') setup(); else if(view==='stats') stats(); else if(view==='revision')showRevision(); else if(['study','encyclopedia','learning','account'].includes(view))showSmartStudy(view);
   else if(view==='quiz') showQuestion(); else if(view==='results') results(); else if(cfg.preview===true&&view==='anatomy')showAnatomy();
   else if(cfg.preview===true&&['disease','treatment'].includes(view))showClinical(view);
   else if(cfg.preview===true&&view==='hospital')showHospital();

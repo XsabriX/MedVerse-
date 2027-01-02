@@ -1,5 +1,23 @@
 # MedVerse development checkpoint
 
+## Master brief foundation checkpoint - 2 January 2027
+
+The prior Smart Study Engine task is deployed and preserved on GitHub at commit 1bce983c403e7cbf5f234489d1ea36bee7785545. Production remains https://fda41e78.medverse-60o.pages.dev/ at the existing main site. The new master brief has started with CMS authorization testing and account export foundations.
+
+CMS rollback audit PASSED in the connected Supabase SQL editor using two transaction-local simulated confirmed identities. Checks covered ordinary-student denial, administrator staging, missing-field denial, source-key preservation, self-review denial, reviewer/admin separation, independent clinical review, audit counts, direct table privilege denial and disabled publishing. A separate read-only query then confirmed the CMS schema and RPC were absent after rollback and all 1,226 approved questions remained. No permanent administrator roles or CMS migration were installed. This is SQL authorization simulation, not real authenticated API or independent-user sign-in testing. The reproducible audit is docs/cms-rollback-audit.sql. Missing/null JSON validation was hardened in draft migration 005.
+
+Implemented locally: account-data.js and Account settings view export only the current student's allowed profile fields, own attempts/bookmarks/exam summaries, revision references, device learning and preferences. Passwords, tokens, bank stems/keys, other users and private library documents are excluded. The account view browser check passed on a fictional fixture. End-to-end download verification was BLOCKED because browser download approval was declined. Do not retry or use another route to obtain the blocked download without new authorization. This feature is not deployed.
+
+The build now adds content-hash query versions to local CSS/JS references and no-cache headers to prevent mixed cached releases. A connected candidate bundle was built at private-backups/account-foundation-release and ZIP. It is NOT deployed. All 44 automated tests passed after these changes, including export ownership isolation and build allowlisting.
+
+A subsequent local test-server action was rejected by automatic approval review because it triggered an unrelated Visual Studio telemetry request, with payload not established as public or authorized. Further local server tests are paused. Do not retry through another shell, surface or indirect launch to bypass this block. Investigate only with appropriate authorization. Unaffected source/checkpoint/version-control work is allowed to continue. Browser download authority is a separate pending issue.
+
+Modified since the deployed smart-study release: account-data.js, test/account-data.test.cjs, smart-study-ui.js, arena.js, index.html, tools/public-files.cjs, tools/build.cjs, migrations/005_content_cms_staging.sql, docs/cms-rollback-audit.sql and documentation. Clinical modules remain locked. No purchases, new providers, production account changes or additional question imports occurred.
+
+Exact next action: wait for the user's administrator/reviewer account choices before provisioning any role. Obtain approval to investigate the local telemetry blocker before further local server checks. Complete the pending export download verification when authorized, then test the account/cache candidate in preview before any production deployment. Continue master Stage A with email verification and protected profile/deletion workflows after server authorization gates are resolved. Do not repeat the already passed CMS rollback audit unless its code changes.
+
+
+
 ## Smart Study Engine release - 2 January 2027
 
 Production https://medverse-60o.pages.dev/ (https://fda41e78.medverse-60o.pages.dev/), preview https://medverse-smart-study.medverse-60o.pages.dev/ (https://17c841b1.medverse-60o.pages.dev/). All six changed live application assets were independently fetched and matched to the tested release. The existing tab initially served cached previous assets; a release query refresh loaded the new navigation successfully.
